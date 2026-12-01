@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thai Lottery Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool: a results board you can interrogate, honest about chance
+   IDEA the GLO results board and the ticket number itself, in Thai flag colours
+   PICTURE large position-by-digit heat grid: every column a ticket position, cells red when hot, blue when cold
+   COLOUR white paper, flag blue #24317a band, flag red #d42a2a for hot, blue for cold
+   TYPE Prompt (Thai display) + Sarabun
+   LAYOUT blue band with latest ticket + controls; grid left, inspector right; stacks title, grid, panel on phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131f);--ink:light-dark(#141726,#eceef6);--mute:light-dark(#5a5f73,#a3a8bd);--line:light-dark(#e2e4ec,#2a2f44);--panel:light-dark(#f5f6fa,#171b2b);--blue:#24317a;--band:light-dark(#24317a,#1a2360);--red:light-dark(#d42a2a,#ff5a52);--cold:light-dark(#2f4bd6,#6f88ff);--gold:#f2c230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Sarabun,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Prompt,system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:700}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:600;margin-bottom:6px}
+h3{font-size:17px;font-weight:600}
+p{margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
+.top p{color:#d5d9f2;margin-top:10px;max-width:60ch}
+.ticket{background:#fff;color:#141726;border-radius:10px;padding:16px 18px;position:relative;box-shadow:0 2px 0 #0003}
+.ticket:before,.ticket:after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--band);transform:translateY(-50%)}
+.ticket:before{left:-9px}.ticket:after{right:-9px}
+.ticket small{display:block;color:#5a5f73;font-size:13px}
+.tnum{font:700 clamp(34px,5vw,52px)/1 Prompt,sans-serif;letter-spacing:.08em;color:var(--blue);margin:6px 0 10px;white-space:nowrap}
+.trow{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.trow b{font-family:Prompt,sans-serif;font-size:17px;color:#d42a2a;white-space:nowrap}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:22px;align-items:center}
+.seg{display:flex;flex-wrap:wrap;background:#ffffff1a;border-radius:10px;padding:4px;gap:2px}
+.seg button{font:600 15px Prompt,sans-serif;color:#fff;background:none;border:0;border-radius:7px;min-height:40px;padding:0 14px;cursor:pointer}
+.seg button:hover{background:#ffffff22}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.seg button:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.lab{font-size:13px;color:#c2c7ea;display:block;margin-bottom:4px}
+.finding{font:600 clamp(19px,2.2vw,24px)/1.25 Prompt,sans-serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);font-size:15px}
+.main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:28px;margin-top:20px;align-items:start}
+.grid{display:grid;gap:4px}
+.gh{font:600 13px Prompt,sans-serif;color:var(--mute);text-align:center;padding-bottom:2px}
+.gd{font:700 15px Prompt,sans-serif;display:flex;align-items:center;justify-content:center;color:var(--mute)}
+.cell{border:0;border-radius:6px;min-height:46px;padding:4px 2px;cursor:pointer;font:600 15px Prompt,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-variant-numeric:tabular-nums}
+.cell small{font:400 12px Sarabun,sans-serif;opacity:.8}
+.cell.on{outline:3px solid var(--ink);outline-offset:-3px}
+.gf{font-size:13px;text-align:center;color:var(--mute);line-height:1.25;padding-top:4px}
+.gf b{display:block;font:700 16px Prompt,sans-serif;color:var(--ink)}
+.legend{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-top:12px;flex-wrap:wrap}
+.ramp{height:10px;width:180px;border-radius:5px;background:linear-gradient(90deg,var(--cold),var(--panel),var(--red))}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel+.panel{margin-top:16px}
+.big{font:700 clamp(34px,4vw,44px)/1 Prompt,sans-serif;font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 16px;font-size:15px;margin-top:10px}
+.kv span:nth-child(even){text-align:right;font-weight:600;white-space:nowrap}
+.pick{font:700 30px/1 Prompt,sans-serif;letter-spacing:.08em;white-space:nowrap}
+.pick.hot{color:var(--red)}.pick.cold{color:var(--cold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font:600 14px Prompt,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.h100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:14px}
+.h100 div{border-radius:4px;text-align:center;font:600 13px/1.15 Prompt,sans-serif;padding:5px 0;font-variant-numeric:tabular-nums}
+.h100 small{display:block;font:400 11px Sarabun,sans-serif;opacity:.8}
+.lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font:600 13px Prompt,sans-serif;color:var(--mute)}
+td.n{font-family:Prompt,sans-serif;font-weight:600;letter-spacing:.04em}
+.scroll{overflow-x:auto}
+input[type=text]{font:600 20px Prompt,sans-serif;letter-spacing:.1em;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;max-width:260px}
+.btn{font:600 15px Prompt,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.odds td:last-child,.odds th:last-child,.odds td:nth-child(2){text-align:right}
+.hit{color:var(--red);font-weight:700}
+.seg2{background:var(--panel);border:1px solid var(--line)}
+.seg2 button{color:var(--ink)}
+.seg2 button:hover{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.seg2 button[aria-pressed=true]{background:var(--blue);color:#fff}
+.sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:20px}
+.set{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg);position:relative;overflow:hidden}
+.set:before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--blue)}
+.set.best:before{background:var(--red)}
+.set small{color:var(--mute);font-size:13px}
+.set .pick{font-size:clamp(28px,3vw,34px);color:var(--blue);margin:6px 0 10px}
+.set.best .pick{color:var(--red)}
+.bar{height:8px;border-radius:4px;background:var(--panel);position:relative;margin:4px 0 8px}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--red)}
+.bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:50%}
+.rate{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.rate span:last-child{font-weight:600;white-space:nowrap}
+#bt td:not(:first-child),#bt th:not(:first-child){text-align:right}
+#bt tr.me td{font-weight:700}
+.alt{background:var(--panel);border-block:1px solid var(--line)}
+footer{color:var(--mute);font-size:14px}
+footer a{color:inherit}
+@media(max-width:900px){.top .wrap,.main,.two{grid-template-columns:minmax(0,1fr)}.lists{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:600px){.cell{min-height:40px;font-size:13px}.cell small{display:none}.h100 small{display:none}.h100 div{font-size:11px}.lists{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}.seg button{padding:0 10px;font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.cell{transition:background .35s}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div>
+   <h1>Thai lottery tracker</h1>
+   <p>Every Government Lottery Office draw since September 2015, counted digit by digit for each position, with 5 picks for the next draw and an honest test of how well picking methods have worked.</p>
+   <div class="ctl">
+    <div><span class="lab">Look back</span><div class="seg" id="yrs"></div></div>
+    <div><span class="lab">Prize</span><div class="seg" id="prz"></div></div>
+   </div>
+  </div>
+  <div class="ticket" id="latest"></div>
+ </div>
+</header>
+
+<main>
+<section class="band" id="predict">
+ <div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:end">
+   <div><h2 id="ptitle">Picks for the next draw</h2><p class="sub" id="psub"></p></div>
+   <div><span class="sub" style="display:block;font-size:13px;margin-bottom:4px">Method</span><div class="seg seg2" id="strat"></div></div>
+  </div>
+  <div class="sets" id="sets"></div>
+  <p class="sub" style="margin-top:10px">History rate: how often each digit of the set landed in its position over the look-back period, averaged (10% is pure chance, marked by the line). Real chance: the odds that this set wins on the day.</p>
+  <h3 style="margin-top:30px;font-size:20px">Would these methods have worked? Tested on the last <span id="btn"></span> draws</h3>
+  <p class="finding" id="pverdict" style="margin-top:8px"></p>
+  <div class="scroll"><table id="bt" style="margin-top:10px"><thead><tr><th>Method</th><th>Wins</th><th>Expected by luck</th><th>Win rate</th><th>Digits right per set</th><th>Luck gives</th></tr></thead><tbody id="btb"></tbody></table></div>
+  <p class="sub" style="margin-top:10px">Each past draw was predicted using only the draws before it, 5 sets per draw, with the same look-back period you picked.</p>
+ </div>
+</section>
+<section class="band">
+ <div class="wrap">
+  <p class="finding" id="finding"></p>
+  <p class="sub" id="findsub"></p>
+  <div class="main">
+   <div>
+    <div class="grid" id="heat"></div>
+    <div class="legend"><span>Fewer than expected</span><span class="ramp"></span><span>More than expected</span><span>· each cell: share of draws; 10% is pure chance. Tap a cell for the count</span></div>
+   </div>
+   <aside>
+    <div class="panel" id="insp"></div>
+   </aside>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap two">
+  <div>
+   <h2>Last 2 digits, 00–99</h2>
+   <p class="sub" id="h100sub"></p>
+   <div class="h100" id="h100"></div>
+  </div>
+  <div>
+   <h2>Hot, cold and overdue</h2>
+   <p class="sub">For the prize and period you picked. Overdue counts draws since the number last came up.</p>
+   <div class="lists" id="lists"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Check a number</h2>
+   <p class="sub">Type 2, 3 or 6 digits to see every time it won in the period.</p>
+   <form id="chk" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+    <input type="text" id="num" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Number to check" value="06">
+    <button class="btn" type="submit">Check</button>
+   </form>
+   <div id="chkout" style="margin-top:14px"></div>
+  </div>
+  <div>
+   <h2>The real odds per ticket</h2>
+   <p class="sub">These never change from draw to draw, whatever the history shows.</p>
+   <div class="scroll"><table class="odds" style="margin-top:12px">
+    <thead><tr><th>Prize</th><th>Pays (baht)</th><th>Chance</th></tr></thead>
+    <tbody>
+     <tr><td>1st prize (6 digits)</td><td>6,000,000</td><td>1 in 1,000,000</td></tr>
+     <tr><td>Next to 1st prize</td><td>100,000</td><td>1 in 500,000</td></tr>
+     <tr><td>Front 3 digits</td><td>4,000</td><td>1 in 500</td></tr>
+     <tr><td>Last 3 digits</td><td>4,000</td><td>1 in 500</td></tr>
+     <tr><td>Last 2 digits</td><td>2,000</td><td>1 in 100</td></tr>
+    </tbody></table></div>
+   <p class="sub" style="margin-top:10px">Draws use mechanical ball machines, so each digit in each position has a 1 in 10 chance every time. Past frequency describes what happened; it does not shift the next draw.</p>
+  </div>
+ </div>
+</section>
+
+<section class="band alt">
+ <div class="wrap">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:end">
+   <div><h2>Draw history</h2><p class="sub" id="histsub"></p></div>
+   <input type="text" id="q" placeholder="Filter" aria-label="Filter history by number" style="font-size:16px;max-width:200px">
+  </div>
+  <div class="scroll" style="margin-top:12px"><table>
+   <thead><tr><th>Draw date</th><th>1st prize</th><th>Front 3</th><th>Last 3</th><th>Last 2</th></tr></thead>
+   <tbody id="hist"></tbody></table></div>
+  <button class="btn" id="more" style="margin-top:12px">Show more</button>
+ </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">Results through the draw of <span id="thru"></span>, <span id="ndraw"></span> draws. Source: <a href="https://github.com/vicha-w/thai-lotto-archive">thai-lotto-archive</a> (compiled from Sanook and Kapook results pages); recent draws checked against Thairath. Draws suspended in spring 2020 are absent. Prize amounts as published by the GLO for 2026.</div></footer>
+
+<script src="data.js"></script>
+<script>
+{
+const D=window.LOTTO_DATA;
+D.sort((a,b)=>a[0]<b[0]?1:-1);
+const P={
+ first:{name:"1st prize",th:"รางวัลที่ 1",len:6,get:r=>[r[1]]},
+ front3:{name:"Front 3",th:"เลขหน้า 3 ตัว",len:3,get:r=>[r[2],r[3]]},
+ last3:{name:"Last 3",th:"เลขท้าย 3 ตัว",len:3,get:r=>[r[4],r[5]]},
+ last2:{name:"Last 2",th:"เลขท้าย 2 ตัว",len:2,get:r=>[r[6]]}
+};
+const YRS=[[1,"1 yr"],[3,"3 yrs"],[5,"5 yrs"],[10,"10 yrs"],[99,"All"]];
+let st={y:10,p:"first",s:"hot",sel:[0,0],lim:24};
+try{const s=JSON.parse(localStorage.getItem("thlot")||"{}");if(s.y)st.y=s.y;if(P[s.p])st.p=s.p;if(s.s)st.s=s.s}catch(e){}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const fd=d=>{const[y,m,dd]=d.split("-");return +dd+" "+MON[m-1]+" "+y};
+const fmt=n=>n.toLocaleString("en-US");
+function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
+function gq(a,x){if(x<=0)return 1;const g=-x+a*Math.log(x)-lgam(a);if(x<a+1){let ap=a,sum=1/a,del=sum;for(let n=0;n<500;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-13)break}return 1-sum*Math.exp(g)}let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-13)break}return Math.exp(g)*h}
+const chiP=(obs,exp)=>{let c=0;for(const o of obs)c+=(o-exp)**2/exp;return [c,gq((obs.length-1)/2,c/2)]};
+const pf=p=>p<.001?"< 0.001":p.toFixed(3);
+function rows(){if(st.y>=99)return D;const[y,m,d]=D[0][0].split("-");const cut=(+y-st.y)+"-"+m+"-"+d;return D.filter(r=>r[0]>cut)}
+function shade(z,mx){const t=Math.min(Math.abs(z)/mx,1);const c=z>0?"var(--red)":"var(--cold)";return "color-mix(in srgb,"+c+" "+Math.round(t*70)+"%,var(--panel))"}
+
+function seg(el,items,cur,fn){el.innerHTML=items.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(String(v)===String(cur))+'">'+l+"</button>").join("");el.onclick=e=>{const b=e.target.closest("button");if(b)fn(b.dataset.v)}}
+function save(){try{localStorage.setItem("thlot",JSON.stringify({y:st.y,p:st.p,s:st.s}))}catch(e){}}
+
+function latest(){const r=D[0];$("latest").innerHTML='<small>Latest draw · '+fd(r[0])+" · BE "+(+r[0].slice(0,4)+543)+'</small><div class="tnum">'+esc(r[1])+'</div><div class="trow"><span>Front 3 <b>'+esc(r[2])+" "+esc(r[3])+'</b></span><span>Last 3 <b>'+esc(r[4])+" "+esc(r[5])+'</b></span><span>Last 2 <b>'+esc(r[6])+"</b></span></div>"}
+
+let cache;
+function compute(){const R=rows(),pz=P[st.p],L=pz.len;const cnt=[...Array(L)].map(()=>Array(10).fill(0)),gap=[...Array(L)].map(()=>Array(10).fill(-1)),last=[...Array(L)].map(()=>Array(10).fill(null));let n=0;
+ R.forEach((r,i)=>{for(const num of pz.get(r)){n++;for(let k=0;k<L;k++){const dg=+num[k];cnt[k][dg]++;if(gap[k][dg]<0){gap[k][dg]=i;last[k][dg]=r[0]}}}});
+ for(let k=0;k<L;k++)for(let d=0;d<10;d++)if(gap[k][d]<0)gap[k][d]=R.length;
+ const stats=cnt.map(c=>chiP(c,n/10));cache={R,pz,L,cnt,gap,last,n,stats};return cache}
+
+function heat(){const{L,cnt,n,stats,gap}=cache;const sd=Math.sqrt(n*.1*.9)||1;const g=$("heat");g.style.gridTemplateColumns="2.2em repeat("+L+",minmax(0,1fr))";
+ let h='<div></div>'+[...Array(L)].map((_,k)=>'<div class="gh">Position '+(k+1)+"</div>").join("");
+ for(let d=0;d<10;d++){h+='<div class="gd">'+d+"</div>";for(let k=0;k<L;k++){const c=cnt[k][d],z=(c-n/10)/sd,on=st.sel[0]===k&&st.sel[1]===d;h+='<button type="button" class="cell'+(on?" on":"")+'" data-k="'+k+'" data-d="'+d+'" style="background:'+shade(z,2.5)+'" title="'+c+' times" aria-label="Position '+(k+1)+" digit "+d+": "+(n?(c/n*100).toFixed(1):"0.0")+' percent, '+c+' times">'+(n?(c/n*100).toFixed(1):"0.0")+"%</button>"}}
+ h+="<div></div>"+stats.map((s,k)=>{const c=cnt[k],mx=c.indexOf(Math.max(...c));return '<div class="gf">top <b>'+mx+"</b>p "+pf(s[1])+"</div>"}).join("");
+ g.innerHTML=h}
+
+function finding(){const{R,stats,n,L,pz}=cache;const minp=Math.min(...stats.map(s=>s[1])),k=stats.findIndex(s=>s[1]===minp),bon=.05/L;
+ $("finding").textContent=minp>=bon?"No position of the "+pz.name.toLowerCase()+" shows real bias: every digit stays inside normal random scatter around 10%":"Position "+(k+1)+" of the "+pz.name.toLowerCase()+" scatters more than usual (p "+pf(minp)+"), the kind of fluke expected now and then across many tests";
+ $("findsub").textContent=fmt(R.length)+" draws ("+fd(R[R.length-1][0])+" to "+fd(R[0][0])+"), "+fmt(n)+" "+pz.th+" numbers. p is a chi-square test against equal odds; values under "+bon.toFixed(3)+" would be worth a second look. Tap any cell to inspect it."}
+
+function insp(){const{cnt,gap,last,n,R,pz,L}=cache;let[k,d]=st.sel;if(k>=L){k=0;st.sel=[0,d]}const c=cnt[k][d],exp=n/10,sd=Math.sqrt(n*.09),z=(c-exp)/(sd||1);
+ const hist=[];for(const r of R){for(const num of pz.get(r))if(num[k]==d){hist.push(r[0]);break}if(hist.length>=6)break}
+ $("insp").innerHTML='<h3>Digit '+d+" in position "+(k+1)+" · "+esc(pz.name)+'</h3><div style="display:flex;gap:18px;align-items:baseline;margin-top:8px;flex-wrap:wrap"><span class="big">'+(n?(c/n*100).toFixed(1):"0")+'%</span><span class="sub">vs 10% expected</span></div><div class="kv"><span>Times drawn</span><span>'+c+" of "+n+"</span><span>Expected</span><span>"+exp.toFixed(1)+" ± "+sd.toFixed(1)+"</span><span>Deviation</span><span>"+(z>=0?"+":"")+z.toFixed(2)+" σ</span><span>Draws since last seen</span><span>"+gap[k][d]+"</span><span>Last seen</span><span>"+(last[k][d]?fd(last[k][d]):"not in period")+'</span></div><p class="sub" style="margin-top:10px">Recent: '+(hist.map(fd).join(", ")||"none")+"</p>"}
+
+const STR={hot:["Hot digits","the most drawn digit in each position over the look-back period"],recent:["Recent form","the most drawn digits in the last 24 draws (one year)"],due:["Overdue","the digits missing longest in each position"],whole:["Hot numbers","the whole numbers drawn most often"],rand:["Random","random digits, the yardstick every method is measured against"]};
+const PER={first:1,front3:2,last3:2,last2:1};
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x+(x^x>>>7),61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function strats(){return Object.keys(STR).filter(k=>k!=="whole"||P[st.p].len<=3)}
+function picksFor(s,TR,pz,K,seed){const L=pz.len;
+ if(s==="rand"){const r=rng(seed),o=new Set();while(o.size<K)o.add([...Array(L)].map(()=>Math.floor(r()*10)).join(""));return[...o]}
+ if(s==="whole"){const m=new Map();TR.forEach((r,i)=>{for(const x of pz.get(r)){const o=m.get(x)||{c:0,g:i};o.c++;m.set(x,o)}});return[...m.entries()].sort((a,b)=>b[1].c-a[1].c||a[1].g-b[1].g).slice(0,K).map(x=>x[0])}
+ const src=s==="recent"?TR.slice(0,24):TR,sc=[...Array(L)].map(()=>Array(10).fill(0));
+ if(s==="due"){for(let k=0;k<L;k++)for(let d=0;d<10;d++){let g=src.findIndex(r=>pz.get(r).some(x=>x[k]==d));sc[k][d]=g<0?src.length:g}}
+ else src.forEach(r=>{for(const x of pz.get(r))for(let k=0;k<L;k++)sc[k][+x[k]]++});
+ let B=[["",0]];for(let k=0;k<L;k++)B=B.flatMap(([p,v])=>sc[k].map((c,d)=>[p+d,v+c])).sort((a,b)=>b[1]-a[1]).slice(0,K);return B.map(x=>x[0])}
+function nextDraw(last){let[y,m,d]=last.split("-").map(Number);let slot;if(d>=29){y++;m=1;slot=1}else slot=d<=2?1:16;
+ if(slot===1)slot=16;else{slot=1;m++;if(m>12){m=1;y++}}let dd=slot;if(m===1&&slot===1){return "30 Dec "+(y-1)}if(m===1&&slot===16)dd=17;if(m===5&&slot===1)dd=2;return dd+" "+MON[m-1]+" "+y}
+function bt(){const pz=P[st.p],L=pz.len,m=PER[st.p],win=st.y>=99?1e9:st.y*24,T=Math.min(72,D.length-24),res={};
+ for(const s of strats())res[s]={w:0,dg:0,n:0};
+ for(let gi=0;gi<T;gi++){const TR=D.slice(gi+1,gi+1+win),act=pz.get(D[gi]);
+  for(const s of strats()){const pk=picksFor(s,TR,pz,5,gi*7919+L),o=res[s];o.n+=pk.length;for(const p of pk){if(act.includes(p))o.w++;for(let k=0;k<L;k++)if(act.some(x=>x[k]===p[k]))o.dg++}}}
+ return{T,res,ew:5*T*m/10**L,ed:L*(1-.9**m)}}
+function predict(){const{pz,cnt,n,R,L}=cache,m=PER[st.p];if(!strats().includes(st.s))st.s="hot";
+ seg($("strat"),strats().map(k=>[k,STR[k][0]]),st.s,v=>{st.s=v;save();predict()});
+ const nd=nextDraw(D[0][0]),odds=10**L/m;
+ $("ptitle").textContent="5 "+pz.name.toLowerCase()+" picks for the "+nd+" draw";
+ $("psub").textContent=STR[st.s][0]+" method: "+STR[st.s][1]+", from "+fmt(R.length)+" draws.";
+ const pk=picksFor(st.s,R,pz,5,Date.parse(nd)|0),wm=new Map();R.forEach(r=>{for(const x of pz.get(r))wm.set(x,(wm.get(x)||0)+1)});
+ $("sets").innerHTML=pk.map((p,i)=>{const hr=n?[...p].reduce((a,c,k)=>a+cnt[k][+c]/n,0)/L*100:0,times=wm.get(p)||0;
+  return '<div class="set'+(i===0?" best":"")+'"><small>Set '+(i+1)+(i===0?" · top pick":"")+'</small><div class="pick">'+esc(p)+'</div><div class="rate"><span>History rate</span><span>'+hr.toFixed(1)+'%</span></div><div class="bar"><i style="width:'+Math.min(hr*5,100)+'%"></i><b></b></div><div class="rate"><span>Real chance</span><span>1 in '+fmt(odds)+'</span></div><div class="rate"><span>Won before</span><span>'+times+(times===1?" time":" times")+"</span></div></div>"}).join("");
+ const b=bt();$("btn").textContent=b.T;
+ const rows=strats().map(s=>{const o=b.res[s];return[s,o.w,o.dg/o.n]});
+ $("btb").innerHTML=rows.map(([s,w,dg])=>'<tr class="'+(s===st.s?"me":"")+'"><td>'+STR[s][0]+"</td><td>"+w+"</td><td>"+b.ew.toFixed(1)+"</td><td>"+(w/(b.T*5)*100).toFixed(1)+"%</td><td>"+dg.toFixed(2)+"</td><td>"+b.ed.toFixed(2)+"</td></tr>").join("");
+ const best=[...rows].sort((a,c)=>c[1]-a[1]||c[2]-a[2])[0],me=rows.find(r=>r[0]===st.s),rd=rows.find(r=>r[0]==="rand");
+ $("pverdict").textContent=b.ew<.5?"Across "+b.T+" past draws no method came close to a "+pz.name.toLowerCase()+" win: with 5 sets a draw, luck alone expects "+b.ew.toFixed(4)+" wins. Digits matched per set stay near the "+b.ed.toFixed(2)+" that chance gives.":STR[st.s][0]+" won "+me[1]+" times against "+b.ew.toFixed(1)+" expected by luck; random picks won "+rd[1]+". Best this period: "+STR[best[0]][0]+" with "+best[1]+(best[1]>b.ew+2.5*Math.sqrt(b.ew)?", more than luck usually gives. With "+rows.length+" methods tested one sometimes does by chance, so watch whether it holds next year.":", inside normal luck, so no method has a proven edge.")}
+function h100(){const R=cache.R,c=Array(100).fill(0),g=Array(100).fill(-1);R.forEach((r,i)=>{const v=+r[6];c[v]++;if(g[v]<0)g[v]=i});const n=R.length,e=n/100,sd=Math.sqrt(n*.0099)||1;
+ $("h100sub").textContent="Each number should come up about "+e.toFixed(1)+" times in "+fmt(n)+" draws. Never drawn in this period: "+c.filter(x=>!x).length+".";
+ $("h100").innerHTML=c.map((v,i)=>'<div style="background:'+shade((v-e)/sd,2.5)+'" title="'+String(i).padStart(2,"0")+": "+v+'×">'+String(i).padStart(2,"0")+"<small>"+v+"×</small></div>").join("")}
+
+function lists(){const{R,pz}=cache;const m=new Map();R.forEach((r,i)=>{for(const x of pz.get(r)){const o=m.get(x)||{c:0,g:i};o.c++;m.set(x,o)}});
+ let arr=[...m.entries()];const box=(t,a,f)=>'<div class="panel" style="margin:0"><h3>'+t+'</h3><div class="chips">'+a.map(([k,o])=>'<span class="chip">'+esc(k)+" · "+f(o)+"</span>").join("")+"</div></div>";
+ const hot=[...arr].sort((a,b)=>b[1].c-a[1].c||a[1].g-b[1].g).slice(0,10);
+ let cold,due;
+ if(pz.len<=2){const all=[...Array(100)].map((_,i)=>String(i).padStart(2,"0")).map(k=>[k,m.get(k)||{c:0,g:R.length}]);cold=[...all].sort((a,b)=>a[1].c-b[1].c||b[1].g-a[1].g).slice(0,10);due=[...all].sort((a,b)=>b[1].g-a[1].g).slice(0,10)}
+ else{cold=null;due=[...arr].filter(x=>x[1].c>1).sort((a,b)=>b[1].g-a[1].g).slice(0,10)}
+ $("lists").innerHTML=box("Most drawn",hot,o=>o.c+"×")+(cold?box("Least drawn",cold,o=>o.c+"×"):'<div class="panel" style="margin:0"><h3>Least drawn</h3><p class="sub" style="margin-top:8px">With '+fmt(10**pz.len)+" possible numbers, most have never come up at all, so there is no meaningful cold list.</p></div>")+box(pz.len<=2?"Most overdue":"Repeat winners, longest gap",due,o=>o.g+" draws")}
+
+function check(){const v=$("num").value.replace(/\D/g,""),R=cache.R,out=$("chkout");if(![2,3,6].includes(v.length)){out.innerHTML='<p class="sub">Enter 2, 3 or 6 digits.</p>';return}
+ const hits=[];for(const r of R){const h=[];if(v.length===6){if(r[1]===v)h.push("1st prize");if(Math.abs(+r[1]-+v)===1)h.push("next to 1st");if(r[2]===v.slice(0,3)||r[3]===v.slice(0,3))h.push("front 3");if(r[4]===v.slice(3)||r[5]===v.slice(3))h.push("last 3");if(r[6]===v.slice(4))h.push("last 2")}
+  else if(v.length===3){if(r[2]===v||r[3]===v)h.push("front 3");if(r[4]===v||r[5]===v)h.push("last 3");if(r[1].endsWith(v))h.push("1st prize ends "+v)}
+  else{if(r[6]===v)h.push("last 2");if(r[1].endsWith(v))h.push("1st prize ends "+v)}
+  if(h.length)hits.push([r,h])}
+ out.innerHTML='<p><span class="big" style="font-size:32px">'+hits.length+'</span> <span class="sub">draws with a match for '+esc(v)+" in "+fmt(R.length)+" draws</span></p>"+(hits.length?'<div class="scroll" style="max-height:260px;overflow-y:auto;margin-top:8px"><table><tbody>'+hits.map(([r,h])=>"<tr><td>"+fd(r[0])+'</td><td class="n">'+esc(r[1])+'</td><td class="hit">'+h.join(", ")+"</td></tr>").join("")+"</tbody></table></div>":"")}
+
+function hist(){const q=$("q").value.replace(/\D/g,"");const R=cache.R.filter(r=>!q||r.slice(1).some(x=>x.includes(q)));
+ $("histsub").textContent=fmt(R.length)+" draws in the selected period"+(q?" containing "+q:"")+", newest first.";
+ $("hist").innerHTML=R.slice(0,st.lim).map(r=>"<tr><td>"+fd(r[0])+'</td><td class="n">'+esc(r[1])+'</td><td class="n">'+esc(r[2])+" "+esc(r[3])+'</td><td class="n">'+esc(r[4])+" "+esc(r[5])+'</td><td class="n">'+esc(r[6])+"</td></tr>").join("")||'<tr><td colspan="5" class="sub">No draws match.</td></tr>';
+ $("more").style.display=R.length>st.lim?"":"none"}
+
+function render(){seg($("yrs"),YRS,st.y,v=>{st.y=+v;save();render()});seg($("prz"),Object.entries(P).map(([k,o])=>[k,o.name]),st.p,v=>{st.p=v;st.sel=[0,st.sel[1]];save();render()});
+ compute();heat();finding();insp();predict();h100();lists();check();hist()}
+
+$("heat").onclick=e=>{const b=e.target.closest(".cell");if(!b)return;st.sel=[+b.dataset.k,+b.dataset.d];heat();insp()};
+$("chk").onsubmit=e=>{e.preventDefault();check()};
+$("q").oninput=()=>{st.lim=24;hist()};
+$("more").onclick=()=>{st.lim+=48;hist()};
+$("thru").textContent=fd(D[0][0]);$("ndraw").textContent=D.length;
+latest();render();
+}
+</script>
+</body>
+</html>
