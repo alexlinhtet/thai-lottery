@@ -8,12 +8,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE work tool: a results board you can interrogate, honest about chance
-   IDEA the GLO results board and the ticket number itself, in Thai flag colours
+   IDEA the GLO results board and the ticket number, printed like banknote paper: money green, gold, a leaf-and-coin seal
    PICTURE large position-by-digit heat grid: every column a ticket position, cells red when hot, blue when cold
-   COLOUR white paper, flag blue #24317a band, flag red #d42a2a for hot, blue for cold
+   COLOUR white paper, soft mint band, money green ink, honey gold accent, charts: white (fewer) to yellow (expected) to pink (more); top numbers gold, percentages pink
    TYPE Prompt (Thai display) + Sarabun
    LAYOUT blue band with latest ticket + controls; grid left, inspector right; stacks title, grid, panel on phone */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10131f);--ink:light-dark(#141726,#eceef6);--mute:light-dark(#5a5f73,#a3a8bd);--line:light-dark(#e2e4ec,#2a2f44);--panel:light-dark(#f5f6fa,#171b2b);--blue:#24317a;--band:light-dark(#24317a,#1a2360);--red:light-dark(#d42a2a,#ff5a52);--cold:light-dark(#2f4bd6,#6f88ff);--gold:#f2c230}
+:root{color-scheme:light dark;--bg:light-dark(#fffefb,#0f1a14);--ink:light-dark(#1d3527,#e8f2eb);--mute:light-dark(#5d7465,#a2b9aa);--line:light-dark(#e1ede4,#28392e);--panel:light-dark(#f4faf5,#15241b);--blue:light-dark(#2c8a57,#7fdcaa);--band:light-dark(#dff3e5,#173226);--band2:light-dark(#fbfdf2,#21402f);--red:light-dark(#2fa063,#4fcf8a);--cold:light-dark(#f2bf2f,#e9b93a);--gold:light-dark(#d9a53a,#f0c869);--gnum:light-dark(#b07d06,#f3c84e);--pnum:light-dark(#d4306c,#ff8fb8)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
@@ -25,48 +25,69 @@ h3{font-size:17px;font-weight:600}
 p{margin:0}
 .band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.top{background:var(--band);color:#fff}
+.top{background:radial-gradient(120% 140% at 85% 10%,var(--band2),var(--band) 65%);color:var(--ink);position:relative;overflow:hidden}
+.top .wrap{position:relative;z-index:1}
+.wm{position:absolute;right:-70px;top:-60px;width:min(460px,70vw);height:min(460px,70vw);color:var(--blue);opacity:.12;pointer-events:none;transform:rotate(-12deg)}
+.wm2{position:absolute;left:-50px;bottom:-90px;width:260px;height:260px;color:var(--gold);opacity:.14;pointer-events:none;transform:rotate(18deg)}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:clamp(48px,6vw,64px);height:clamp(48px,6vw,64px);color:var(--gold);flex:none}
+.leafbg{position:relative;overflow:hidden}
+.leafbg .wrap{position:relative;z-index:1}
+.wm3{position:absolute;right:-60px;bottom:-70px;width:300px;height:300px;color:var(--blue);opacity:.07;pointer-events:none;transform:rotate(-20deg)}
 .top .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:end}
-.top p{color:#d5d9f2;margin-top:10px;max-width:60ch}
-.ticket{background:#fff;color:#141726;border-radius:10px;padding:16px 18px;position:relative;box-shadow:0 2px 0 #0003}
+.top p{color:var(--mute);margin-top:10px;max-width:60ch}
+.ticket{background:linear-gradient(135deg,#fffdf6,#fbf6e4);color:#1d3527;border:1.5px solid #e5c573;border-radius:10px;padding:16px 18px;position:relative;box-shadow:0 10px 24px -14px #2c8a5766}
 .ticket:before,.ticket:after{content:"";position:absolute;top:50%;width:18px;height:18px;border-radius:50%;background:var(--band);transform:translateY(-50%)}
 .ticket:before{left:-9px}.ticket:after{right:-9px}
 .ticket small{display:block;color:#5a5f73;font-size:13px}
-.tnum{font:700 clamp(34px,5vw,52px)/1 Prompt,sans-serif;letter-spacing:.08em;color:var(--blue);margin:6px 0 10px;white-space:nowrap}
+.tnum{font:700 clamp(34px,5vw,52px)/1 Prompt,sans-serif;letter-spacing:.08em;color:#2c8a57;margin:6px 0 10px;white-space:nowrap}
 .trow{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
-.trow b{font-family:Prompt,sans-serif;font-size:17px;color:#d42a2a;white-space:nowrap}
+.trow b{font-family:Prompt,sans-serif;font-size:17px;color:#c08a1e;white-space:nowrap}
 .ctl{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:22px;align-items:center}
-.seg{display:flex;flex-wrap:wrap;background:#ffffff1a;border-radius:10px;padding:4px;gap:2px}
-.seg button{font:600 15px Prompt,sans-serif;color:#fff;background:none;border:0;border-radius:7px;min-height:40px;padding:0 14px;cursor:pointer}
-.seg button:hover{background:#ffffff22}
-.seg button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.seg{display:flex;flex-wrap:wrap;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line);border-radius:10px;padding:4px;gap:2px}
+.seg button{font:600 15px Prompt,sans-serif;color:var(--ink);background:none;border:0;border-radius:7px;min-height:40px;padding:0 14px;cursor:pointer}
+.seg button:hover{background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.seg button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 .seg button:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.lab{font-size:13px;color:#c2c7ea;display:block;margin-bottom:4px}
+.lab{font-size:13px;color:var(--mute);display:block;margin-bottom:4px}
 .finding{font:600 clamp(19px,2.2vw,24px)/1.25 Prompt,sans-serif;margin:0 0 6px;text-wrap:balance}
 .sub{color:var(--mute);font-size:15px}
 .main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(280px,1fr);gap:28px;margin-top:20px;align-items:start}
 .grid{display:grid;gap:4px}
 .gh{font:600 13px Prompt,sans-serif;color:var(--mute);text-align:center;padding-bottom:2px}
 .gd{font:700 15px Prompt,sans-serif;display:flex;align-items:center;justify-content:center;color:var(--mute)}
-.cell{border:0;border-radius:6px;min-height:46px;padding:4px 2px;cursor:pointer;font:600 15px Prompt,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-variant-numeric:tabular-nums}
+.cell{border:1px solid #2b22301a;border-radius:6px;min-height:46px;padding:4px 2px;cursor:pointer;font:600 15px Prompt,sans-serif;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;font-variant-numeric:tabular-nums}
 .cell small{font:400 12px Sarabun,sans-serif;opacity:.8}
 .cell.on{outline:3px solid var(--ink);outline-offset:-3px}
 .gf{font-size:13px;text-align:center;color:var(--mute);line-height:1.25;padding-top:4px}
 .gf b{display:block;font:700 16px Prompt,sans-serif;color:var(--ink)}
 .legend{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);margin-top:12px;flex-wrap:wrap}
-.ramp{height:10px;width:180px;border-radius:5px;background:linear-gradient(90deg,var(--cold),var(--panel),var(--red))}
+.ramp{height:10px;width:200px;border-radius:5px;background:linear-gradient(90deg,#ffffff,#ffe58f,#f477aa);border:1px solid var(--line)}
+.cell.best{box-shadow:inset 0 0 0 3px var(--gold);font-weight:700}
+.h100 div.best{box-shadow:inset 0 0 0 2.5px var(--gold)}
+.con{margin-top:16px;border-radius:14px;padding:14px 16px;background:linear-gradient(135deg,color-mix(in srgb,#ffd766 22%,var(--bg)),color-mix(in srgb,#f3a6c0 22%,var(--bg)));border:1px solid color-mix(in srgb,#f3a6c0 45%,var(--line))}
+.con h3{font-size:16px;margin-bottom:8px}
+.con p{font-size:15px;margin-top:8px}
+.con .chips{margin-top:0}
+.chip.c{background:var(--bg);border:1.5px solid color-mix(in srgb,var(--pnum) 35%,transparent);padding:5px 12px;border-radius:999px}
+.con strong{font-family:Prompt,sans-serif;color:var(--gnum)}
+.con em,.pc{font-style:normal;font-weight:700;color:var(--pnum)}
+.chip.c b{color:var(--gnum);font-size:16px}
+.chip.c em{color:var(--pnum)}
+.gf b{color:var(--gnum)}
+.ghs{display:inline}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
 .panel+.panel{margin-top:16px}
 .big{font:700 clamp(34px,4vw,44px)/1 Prompt,sans-serif;font-variant-numeric:tabular-nums}
 .kv{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:4px 16px;font-size:15px;margin-top:10px}
 .kv span:nth-child(even){text-align:right;font-weight:600;white-space:nowrap}
 .pick{font:700 30px/1 Prompt,sans-serif;letter-spacing:.08em;white-space:nowrap}
-.pick.hot{color:var(--red)}.pick.cold{color:var(--cold)}
+
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{font:600 14px Prompt,sans-serif;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;white-space:nowrap}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
 .h100{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px;margin-top:14px}
-.h100 div{border-radius:4px;text-align:center;font:600 13px/1.15 Prompt,sans-serif;padding:5px 0;font-variant-numeric:tabular-nums}
+.h100 div{border:1px solid #2b22301a;border-radius:4px;text-align:center;font:600 13px/1.15 Prompt,sans-serif;padding:5px 0;font-variant-numeric:tabular-nums}
 .h100 small{display:block;font:400 11px Sarabun,sans-serif;opacity:.8}
 .lists{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -77,20 +98,20 @@ td.n{font-family:Prompt,sans-serif;font-weight:600;letter-spacing:.04em}
 input[type=text]{font:600 20px Prompt,sans-serif;letter-spacing:.1em;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;max-width:260px}
 .btn{font:600 15px Prompt,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .odds td:last-child,.odds th:last-child,.odds td:nth-child(2){text-align:right}
-.hit{color:var(--red);font-weight:700}
+.hit{color:var(--blue);font-weight:700}
 .seg2{background:var(--panel);border:1px solid var(--line)}
 .seg2 button{color:var(--ink)}
 .seg2 button:hover{background:color-mix(in srgb,var(--blue) 12%,transparent)}
-.seg2 button[aria-pressed=true]{background:var(--blue);color:#fff}
+.seg2 button[aria-pressed=true]{background:var(--blue);color:var(--bg)}
 .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin-top:20px}
-.set{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg);position:relative;overflow:hidden}
+.set{border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 20px -16px #2c8a5780;padding:14px 16px;background:var(--bg);position:relative;overflow:hidden}
 .set:before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--blue)}
-.set.best:before{background:var(--red)}
+.set.best:before{background:var(--gold)}
 .set small{color:var(--mute);font-size:13px}
-.set .pick{font-size:clamp(28px,3vw,34px);color:var(--blue);margin:6px 0 10px}
-.set.best .pick{color:var(--red)}
+.set .pick{font-size:clamp(28px,3vw,34px);color:var(--gnum);margin:6px 0 10px}
+.set.best .pick{color:var(--gnum);text-shadow:0 0 1px currentColor}
 .bar{height:8px;border-radius:4px;background:var(--panel);position:relative;margin:4px 0 8px}
-.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:var(--red)}
+.bar i{position:absolute;inset:0 auto 0 0;border-radius:4px;background:linear-gradient(90deg,#ffe28c,#fa9fbe,#ec5a96)}
 .bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink);left:50%}
 .rate{display:flex;justify-content:space-between;font-size:14px;gap:8px}
 .rate span:last-child{font-weight:600;white-space:nowrap}
@@ -100,15 +121,30 @@ input[type=text]{font:600 20px Prompt,sans-serif;letter-spacing:.1em;padding:10p
 footer{color:var(--mute);font-size:14px}
 footer a{color:inherit}
 @media(max-width:900px){.top .wrap,.main,.two{grid-template-columns:minmax(0,1fr)}.lists{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media(max-width:600px){.cell{min-height:40px;font-size:13px}.cell small{display:none}.h100 small{display:none}.h100 div{font-size:11px}.lists{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}.seg button{padding:0 10px;font-size:14px}}
+@media(max-width:600px){.ghs{display:none}.cell{min-height:40px;font-size:13px}.cell small{display:none}.h100 small{display:none}.h100 div{font-size:11px}.lists{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}.seg button{padding:0 10px;font-size:14px}}
 @media(prefers-reduced-motion:no-preference){.cell{transition:background .35s}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="logo" viewBox="0 0 100 100">
+<defs><path id="lf" d="M0 0C7-9 19-11 29-6C22 3 9 5 0 0Z"/></defs>
+<circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="4"/>
+<circle cx="50" cy="50" r="39" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.5 3"/>
+<path d="M48 84C46 66 49 46 61 20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+<g fill="currentColor">
+<use href="#lf" transform="translate(47 74) rotate(-158)"/>
+<use href="#lf" transform="translate(48 66) rotate(-28)"/>
+<use href="#lf" transform="translate(49 56) rotate(-150)"/>
+<use href="#lf" transform="translate(52 46) rotate(-38)"/>
+<use href="#lf" transform="translate(55 37) rotate(-138) scale(.85)"/>
+<use href="#lf" transform="translate(58 29) rotate(-50) scale(.8)"/>
+<use href="#lf" transform="translate(61 20) rotate(-80) scale(.6)"/>
+</g></symbol></svg>
 <header class="band top">
+ <svg class="wm" aria-hidden="true"><use href="#logo"/></svg><svg class="wm2" aria-hidden="true"><use href="#logo"/></svg>
  <div class="wrap">
   <div>
-   <h1>Thai lottery tracker</h1>
+   <div class="brand"><svg class="logo" role="img" aria-label="Leaf and coin logo"><use href="#logo"/></svg><h1>Thai lottery tracker</h1></div>
    <p>Every Government Lottery Office draw since September 2015, counted digit by digit for each position, with 5 picks for the next draw and an honest test of how well picking methods have worked.</p>
    <div class="ctl">
     <div><span class="lab">Look back</span><div class="seg" id="yrs"></div></div>
@@ -120,13 +156,15 @@ footer a{color:inherit}
 </header>
 
 <main>
-<section class="band" id="predict">
+<section class="band leafbg" id="predict">
+ <svg class="wm3" aria-hidden="true"><use href="#logo"/></svg>
  <div class="wrap">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:end">
    <div><h2 id="ptitle">Picks for the next draw</h2><p class="sub" id="psub"></p></div>
    <div><span class="sub" style="display:block;font-size:13px;margin-bottom:4px">Method</span><div class="seg seg2" id="strat"></div></div>
   </div>
   <div class="sets" id="sets"></div>
+  <div class="con" id="pcon"></div>
   <p class="sub" style="margin-top:10px">History rate: how often each digit of the set landed in its position over the look-back period, averaged (10% is pure chance, marked by the line). Real chance: the odds that this set wins on the day.</p>
   <h3 style="margin-top:30px;font-size:20px">Would these methods have worked? Tested on the last <span id="btn"></span> draws</h3>
   <p class="finding" id="pverdict" style="margin-top:8px"></p>
@@ -141,7 +179,8 @@ footer a{color:inherit}
   <div class="main">
    <div>
     <div class="grid" id="heat"></div>
-    <div class="legend"><span>Fewer than expected</span><span class="ramp"></span><span>More than expected</span><span>· each cell: share of draws; 10% is pure chance. Tap a cell for the count</span></div>
+    <div class="legend"><span>Fewer than expected</span><span class="ramp"></span><span>More than expected</span><span>Each cell: share of draws; 10% is pure chance. Tap a cell for the count.</span></div>
+    <div class="con" id="heatcon"></div>
    </div>
    <aside>
     <div class="panel" id="insp"></div>
@@ -156,6 +195,7 @@ footer a{color:inherit}
    <h2>Last 2 digits, 00–99</h2>
    <p class="sub" id="h100sub"></p>
    <div class="h100" id="h100"></div>
+   <div class="con" id="h100con"></div>
   </div>
   <div>
    <h2>Hot, cold and overdue</h2>
@@ -207,7 +247,7 @@ footer a{color:inherit}
 </section>
 </main>
 
-<footer class="band"><div class="wrap">Results through the draw of <span id="thru"></span>, <span id="ndraw"></span> draws. Source: <a href="https://github.com/vicha-w/thai-lotto-archive">thai-lotto-archive</a> (compiled from Sanook and Kapook results pages); recent draws checked against Thairath. Draws suspended in spring 2020 are absent. Prize amounts as published by the GLO for 2026.</div></footer>
+<footer class="band leafbg"><svg class="wm3" aria-hidden="true" style="width:200px;height:200px;bottom:-50px"><use href="#logo"/></svg><div class="wrap">Results through the draw of <span id="thru"></span>, <span id="ndraw"></span> draws. Source: <a href="https://github.com/vicha-w/thai-lotto-archive">thai-lotto-archive</a> (compiled from Sanook and Kapook results pages); recent draws checked against Thairath. Draws suspended in spring 2020 are absent. Prize amounts as published by the GLO for 2026.</div></footer>
 
 <script src="data.js"></script>
 <script>
@@ -228,12 +268,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const fd=d=>{const[y,m,dd]=d.split("-");return +dd+" "+MON[m-1]+" "+y};
 const fmt=n=>n.toLocaleString("en-US");
+const ord=k=>(k+1)+(["st","nd","rd"][k]||"th");
 function lgam(x){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,.001208650973866179,-5.395239384953e-6];let y=x,t=x+5.5;t-=(x+.5)*Math.log(t);let s=1.000000000190015;for(const k of c)s+=k/++y;return -t+Math.log(2.5066282746310005*s/x)}
 function gq(a,x){if(x<=0)return 1;const g=-x+a*Math.log(x)-lgam(a);if(x<a+1){let ap=a,sum=1/a,del=sum;for(let n=0;n<500;n++){ap++;del*=x/ap;sum+=del;if(Math.abs(del)<Math.abs(sum)*1e-13)break}return 1-sum*Math.exp(g)}let b=x+1-a,c=1e300,d=1/b,h=d;for(let i=1;i<500;i++){const an=-i*(i-a);b+=2;d=an*d+b;if(Math.abs(d)<1e-300)d=1e-300;c=b+an/c;if(Math.abs(c)<1e-300)c=1e-300;d=1/d;const del=d*c;h*=del;if(Math.abs(del-1)<1e-13)break}return Math.exp(g)*h}
 const chiP=(obs,exp)=>{let c=0;for(const o of obs)c+=(o-exp)**2/exp;return [c,gq((obs.length-1)/2,c/2)]};
 const pf=p=>p<.001?"< 0.001":p.toFixed(3);
 function rows(){if(st.y>=99)return D;const[y,m,d]=D[0][0].split("-");const cut=(+y-st.y)+"-"+m+"-"+d;return D.filter(r=>r[0]>cut)}
-function shade(z,mx){const t=Math.min(Math.abs(z)/mx,1);const c=z>0?"var(--red)":"var(--cold)";return "color-mix(in srgb,"+c+" "+Math.round(t*70)+"%,var(--panel))"}
+const MID=[255,229,143],HOT=[MID,[252,204,222],[244,119,170]],COLD=[MID,[255,245,210],[255,255,255]];
+function ramp(sp,t){const n=sp.length-1,i=Math.min(Math.floor(t*n),n-1),f=t*n-i,a=sp[i],b=sp[i+1];return a.map((v,j)=>Math.round(v+(b[j]-v)*f))}
+function shade(z,mx){const t=Math.min(Math.abs(z)/mx,1),c=ramp(z>0?HOT:COLD,t),al=t;return "background:rgb("+c.join(",")+");color:#2b2230"}
 
 function seg(el,items,cur,fn){el.innerHTML=items.map(([v,l])=>'<button type="button" data-v="'+v+'" aria-pressed="'+(String(v)===String(cur))+'">'+l+"</button>").join("");el.onclick=e=>{const b=e.target.closest("button");if(b)fn(b.dataset.v)}}
 function save(){try{localStorage.setItem("thlot",JSON.stringify({y:st.y,p:st.p,s:st.s}))}catch(e){}}
@@ -247,18 +290,21 @@ function compute(){const R=rows(),pz=P[st.p],L=pz.len;const cnt=[...Array(L)].ma
  const stats=cnt.map(c=>chiP(c,n/10));cache={R,pz,L,cnt,gap,last,n,stats};return cache}
 
 function heat(){const{L,cnt,n,stats,gap}=cache;const sd=Math.sqrt(n*.1*.9)||1;const g=$("heat");g.style.gridTemplateColumns="2.2em repeat("+L+",minmax(0,1fr))";
- let h='<div></div>'+[...Array(L)].map((_,k)=>'<div class="gh">Position '+(k+1)+"</div>").join("");
- for(let d=0;d<10;d++){h+='<div class="gd">'+d+"</div>";for(let k=0;k<L;k++){const c=cnt[k][d],z=(c-n/10)/sd,on=st.sel[0]===k&&st.sel[1]===d;h+='<button type="button" class="cell'+(on?" on":"")+'" data-k="'+k+'" data-d="'+d+'" style="background:'+shade(z,2.5)+'" title="'+c+' times" aria-label="Position '+(k+1)+" digit "+d+": "+(n?(c/n*100).toFixed(1):"0.0")+' percent, '+c+' times">'+(n?(c/n*100).toFixed(1):"0.0")+"%</button>"}}
+ let h='<div></div>'+[...Array(L)].map((_,k)=>'<div class="gh">'+ord(k)+'<span class="ghs"> position</span></div>').join("");
+ for(let d=0;d<10;d++){h+='<div class="gd">'+d+"</div>";for(let k=0;k<L;k++){const c=cnt[k][d],z=(c-n/10)/sd,on=st.sel[0]===k&&st.sel[1]===d,bst=c===Math.max(...cnt[k])&&c>0;h+='<button type="button" class="cell'+(on?" on":"")+(bst?" best":"")+'" data-k="'+k+'" data-d="'+d+'" style="'+shade(z,2.5)+'" title="'+c+' times" aria-label="'+ord(k)+" position, digit "+d+": "+(n?(c/n*100).toFixed(1):"0.0")+' percent, '+c+' times">'+(n?(c/n*100).toFixed(1):"0.0")+"%</button>"}}
  h+="<div></div>"+stats.map((s,k)=>{const c=cnt[k],mx=c.indexOf(Math.max(...c));return '<div class="gf">top <b>'+mx+"</b>p "+pf(s[1])+"</div>"}).join("");
- g.innerHTML=h}
+ g.innerHTML=h;
+ const tops=cnt.map(c=>c.indexOf(Math.max(...c))),pc=(k,d)=>n?(cnt[k][d]/n*100).toFixed(1):"0.0";let bk=0;tops.forEach((d,k)=>{if(cnt[k][d]>cnt[bk][tops[bk]])bk=k});
+ const minp=Math.min(...stats.map(s=>s[1]));
+ $("heatcon").innerHTML='<h3>Highest chance digit in each position</h3><div class="chips">'+tops.map((d,k)=>'<span class="chip c">'+ord(k)+' position: <b>'+d+'</b> · <em>'+pc(k,d)+'%</em></span>').join("")+'</div><p>Put together: <strong>'+tops.join("")+'</strong>. Strongest single digit: <strong>'+tops[bk]+'</strong> in the '+ord(bk)+' position at <em>'+pc(bk,tops[bk])+'%</em> ('+cnt[bk][tops[bk]]+' of '+n+'), against 10% for pure chance.</p><p class="sub">'+(minp>=.05/L?"Every position is within normal random scatter, so these leads come from luck and each digit's real chance next draw is still 10%.":"One position scatters more than usual; with this many tests that happens by chance now and then. Each digit's real chance next draw is still 10%.")+'</p>'}
 
 function finding(){const{R,stats,n,L,pz}=cache;const minp=Math.min(...stats.map(s=>s[1])),k=stats.findIndex(s=>s[1]===minp),bon=.05/L;
- $("finding").textContent=minp>=bon?"No position of the "+pz.name.toLowerCase()+" shows real bias: every digit stays inside normal random scatter around 10%":"Position "+(k+1)+" of the "+pz.name.toLowerCase()+" scatters more than usual (p "+pf(minp)+"), the kind of fluke expected now and then across many tests";
+ $("finding").textContent=minp>=bon?"No position of the "+pz.name.toLowerCase()+" shows real bias: every digit stays inside normal random scatter around 10%":"The "+ord(k)+" position of the "+pz.name.toLowerCase()+" scatters more than usual (p "+pf(minp)+"), the kind of fluke expected now and then across many tests";
  $("findsub").textContent=fmt(R.length)+" draws ("+fd(R[R.length-1][0])+" to "+fd(R[0][0])+"), "+fmt(n)+" "+pz.th+" numbers. p is a chi-square test against equal odds; values under "+bon.toFixed(3)+" would be worth a second look. Tap any cell to inspect it."}
 
 function insp(){const{cnt,gap,last,n,R,pz,L}=cache;let[k,d]=st.sel;if(k>=L){k=0;st.sel=[0,d]}const c=cnt[k][d],exp=n/10,sd=Math.sqrt(n*.09),z=(c-exp)/(sd||1);
  const hist=[];for(const r of R){for(const num of pz.get(r))if(num[k]==d){hist.push(r[0]);break}if(hist.length>=6)break}
- $("insp").innerHTML='<h3>Digit '+d+" in position "+(k+1)+" · "+esc(pz.name)+'</h3><div style="display:flex;gap:18px;align-items:baseline;margin-top:8px;flex-wrap:wrap"><span class="big">'+(n?(c/n*100).toFixed(1):"0")+'%</span><span class="sub">vs 10% expected</span></div><div class="kv"><span>Times drawn</span><span>'+c+" of "+n+"</span><span>Expected</span><span>"+exp.toFixed(1)+" ± "+sd.toFixed(1)+"</span><span>Deviation</span><span>"+(z>=0?"+":"")+z.toFixed(2)+" σ</span><span>Draws since last seen</span><span>"+gap[k][d]+"</span><span>Last seen</span><span>"+(last[k][d]?fd(last[k][d]):"not in period")+'</span></div><p class="sub" style="margin-top:10px">Recent: '+(hist.map(fd).join(", ")||"none")+"</p>"}
+ $("insp").innerHTML='<h3>Digit '+d+" in the "+ord(k)+" position · "+esc(pz.name)+'</h3><div style="display:flex;gap:18px;align-items:baseline;margin-top:8px;flex-wrap:wrap"><span class="big">'+(n?(c/n*100).toFixed(1):"0")+'%</span><span class="sub">vs 10% expected</span></div><div class="kv"><span>Times drawn</span><span>'+c+" of "+n+"</span><span>Expected</span><span>"+exp.toFixed(1)+" ± "+sd.toFixed(1)+"</span><span>Deviation</span><span>"+(z>=0?"+":"")+z.toFixed(2)+" σ</span><span>Draws since last seen</span><span>"+gap[k][d]+"</span><span>Last seen</span><span>"+(last[k][d]?fd(last[k][d]):"not in period")+'</span></div><p class="sub" style="margin-top:10px">Recent: '+(hist.map(fd).join(", ")||"none")+"</p>"}
 
 const STR={hot:["Hot digits","the most drawn digit in each position over the look-back period"],recent:["Recent form","the most drawn digits in the last 24 draws (one year)"],due:["Overdue","the digits missing longest in each position"],whole:["Hot numbers","the whole numbers drawn most often"],rand:["Random","random digits, the yardstick every method is measured against"]};
 const PER={first:1,front3:2,last3:2,last2:1};
@@ -285,18 +331,21 @@ function predict(){const{pz,cnt,n,R,L}=cache,m=PER[st.p];if(!strats().includes(s
  $("psub").textContent=STR[st.s][0]+" method: "+STR[st.s][1]+", from "+fmt(R.length)+" draws.";
  const pk=picksFor(st.s,R,pz,5,Date.parse(nd)|0),wm=new Map();R.forEach(r=>{for(const x of pz.get(r))wm.set(x,(wm.get(x)||0)+1)});
  $("sets").innerHTML=pk.map((p,i)=>{const hr=n?[...p].reduce((a,c,k)=>a+cnt[k][+c]/n,0)/L*100:0,times=wm.get(p)||0;
-  return '<div class="set'+(i===0?" best":"")+'"><small>Set '+(i+1)+(i===0?" · top pick":"")+'</small><div class="pick">'+esc(p)+'</div><div class="rate"><span>History rate</span><span>'+hr.toFixed(1)+'%</span></div><div class="bar"><i style="width:'+Math.min(hr*5,100)+'%"></i><b></b></div><div class="rate"><span>Real chance</span><span>1 in '+fmt(odds)+'</span></div><div class="rate"><span>Won before</span><span>'+times+(times===1?" time":" times")+"</span></div></div>"}).join("");
+  return '<div class="set'+(i===0?" best":"")+'"><small>Set '+(i+1)+(i===0?" · top pick":"")+'</small><div class="pick">'+esc(p)+'</div><div class="rate"><span>History rate</span><span class="pc">'+hr.toFixed(1)+'%</span></div><div class="bar"><i style="width:'+Math.min(hr*5,100)+'%"></i><b></b></div><div class="rate"><span>Real chance</span><span>1 in '+fmt(odds)+'</span></div><div class="rate"><span>Won before</span><span>'+times+(times===1?" time":" times")+"</span></div></div>"}).join("");
+ const hrs=pk.map(p=>n?[...p].reduce((a,c,k)=>a+cnt[k][+c]/n,0)/L*100:0),bi=hrs.indexOf(Math.max(...hrs));
+ $("pcon").innerHTML='<h3>Highest probability pick</h3><p style="margin-top:0">Set '+(bi+1)+': <strong style="font-size:22px;letter-spacing:.06em">'+esc(pk[bi])+'</strong> with a history rate of <em>'+hrs[bi].toFixed(1)+'%</em> (10% is pure chance). Real chance on '+nd+': 1 in '+fmt(odds)+', the same as every other '+L+'-digit number.</p>';
  const b=bt();$("btn").textContent=b.T;
  const rows=strats().map(s=>{const o=b.res[s];return[s,o.w,o.dg/o.n]});
  $("btb").innerHTML=rows.map(([s,w,dg])=>'<tr class="'+(s===st.s?"me":"")+'"><td>'+STR[s][0]+"</td><td>"+w+"</td><td>"+b.ew.toFixed(1)+"</td><td>"+(w/(b.T*5)*100).toFixed(1)+"%</td><td>"+dg.toFixed(2)+"</td><td>"+b.ed.toFixed(2)+"</td></tr>").join("");
  const best=[...rows].sort((a,c)=>c[1]-a[1]||c[2]-a[2])[0],me=rows.find(r=>r[0]===st.s),rd=rows.find(r=>r[0]==="rand");
  $("pverdict").textContent=b.ew<.5?"Across "+b.T+" past draws no method came close to a "+pz.name.toLowerCase()+" win: with 5 sets a draw, luck alone expects "+b.ew.toFixed(4)+" wins. Digits matched per set stay near the "+b.ed.toFixed(2)+" that chance gives.":STR[st.s][0]+" won "+me[1]+" times against "+b.ew.toFixed(1)+" expected by luck; random picks won "+rd[1]+". Best this period: "+STR[best[0]][0]+" with "+best[1]+(best[1]>b.ew+2.5*Math.sqrt(b.ew)?", more than luck usually gives. With "+rows.length+" methods tested one sometimes does by chance, so watch whether it holds next year.":", inside normal luck, so no method has a proven edge.")}
-function h100(){const R=cache.R,c=Array(100).fill(0),g=Array(100).fill(-1);R.forEach((r,i)=>{const v=+r[6];c[v]++;if(g[v]<0)g[v]=i});const n=R.length,e=n/100,sd=Math.sqrt(n*.0099)||1;
+function h100(){const R=cache.R,c=Array(100).fill(0),g=Array(100).fill(-1);R.forEach((r,i)=>{const v=+r[6];c[v]++;if(g[v]<0)g[v]=i});const n=R.length,e=n/100,sd=Math.sqrt(n*.0099)||1,ord=[...Array(100).keys()].sort((a,b)=>c[b]-c[a]||g[a]-g[b]),top5=ord.slice(0,5),f2=i=>String(i).padStart(2,"0");
  $("h100sub").textContent="Each number should come up about "+e.toFixed(1)+" times in "+fmt(n)+" draws. Never drawn in this period: "+c.filter(x=>!x).length+".";
- $("h100").innerHTML=c.map((v,i)=>'<div style="background:'+shade((v-e)/sd,2.5)+'" title="'+String(i).padStart(2,"0")+": "+v+'×">'+String(i).padStart(2,"0")+"<small>"+v+"×</small></div>").join("")}
+ $("h100").innerHTML=c.map((v,i)=>'<div class="'+(top5.includes(i)?"best":"")+'" style="'+shade((v-e)/sd,2.5)+'" title="'+String(i).padStart(2,"0")+": "+v+'×">'+String(i).padStart(2,"0")+"<small>"+v+"×</small></div>").join("");
+ $("h100con").innerHTML='<h3>Highest chance last 2 digits</h3><div class="chips">'+top5.map(i=>'<span class="chip c"><b>'+f2(i)+'</b> · '+c[i]+'× · <em>'+(n?(c[i]/n*100).toFixed(1):0)+'%</em></span>').join("")+'</div><p>Top number: <strong>'+f2(top5[0])+'</strong>, drawn '+c[top5[0]]+' times (<em>'+(n?(c[top5[0]]/n*100).toFixed(1):0)+'%</em>) where luck expects about '+e.toFixed(1)+' (1%).</p><p class="sub">The real chance of any 2-digit number in the next draw is 1 in 100.</p>'}
 
 function lists(){const{R,pz}=cache;const m=new Map();R.forEach((r,i)=>{for(const x of pz.get(r)){const o=m.get(x)||{c:0,g:i};o.c++;m.set(x,o)}});
- let arr=[...m.entries()];const box=(t,a,f)=>'<div class="panel" style="margin:0"><h3>'+t+'</h3><div class="chips">'+a.map(([k,o])=>'<span class="chip">'+esc(k)+" · "+f(o)+"</span>").join("")+"</div></div>";
+ let arr=[...m.entries()];const box=(t,a,f)=>'<div class="panel" style="margin:0"><h3>'+t+'</h3>'+(a.length?"":'<p class="sub" style="margin-top:8px">No number has won this prize twice in the period.</p>')+'<div class="chips">'+a.map(([k,o])=>'<span class="chip">'+esc(k)+" · "+f(o)+"</span>").join("")+"</div></div>";
  const hot=[...arr].sort((a,b)=>b[1].c-a[1].c||a[1].g-b[1].g).slice(0,10);
  let cold,due;
  if(pz.len<=2){const all=[...Array(100)].map((_,i)=>String(i).padStart(2,"0")).map(k=>[k,m.get(k)||{c:0,g:R.length}]);cold=[...all].sort((a,b)=>a[1].c-b[1].c||b[1].g-a[1].g).slice(0,10);due=[...all].sort((a,b)=>b[1].g-a[1].g).slice(0,10)}
