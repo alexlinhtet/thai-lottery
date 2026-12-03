@@ -145,7 +145,7 @@ footer a{color:inherit}
  <div class="wrap">
   <div>
    <div class="brand"><svg class="logo" role="img" aria-label="Leaf and coin logo"><use href="#logo"/></svg><h1>Thai lottery tracker</h1></div>
-   <p>Every Government Lottery Office draw since September 2015, counted digit by digit for each position, with 5 picks for the next draw and an honest test of how well picking methods have worked.</p>
+   <p>Every Government Lottery Office draw since September 2015, counted digit by digit for each position of every prize from 1st (6,000,000 baht) to last 2 (2,000 baht), with 5 picks for the next draw and an honest test of how well picking methods have worked.</p>
    <div class="ctl">
     <div><span class="lab">Look back</span><div class="seg" id="yrs"></div></div>
     <div><span class="lab">Prize</span><div class="seg" id="prz"></div></div>
@@ -156,7 +156,17 @@ footer a{color:inherit}
 </header>
 
 <main>
-<section class="band leafbg" id="predict">
+<section class="band leafbg" id="anytier">
+ <svg class="wm3" aria-hidden="true"><use href="#logo"/></svg>
+ <div class="wrap">
+  <h2 id="antitle">Best 5 tickets for any prize</h2>
+  <p class="sub" style="max-width:80ch">Built from every draw since September 2015 and every prize from 2,000 to 6,000,000 baht. Each ticket joins the front 3, last 3 and last 2 numbers drawn most often with the most frequent digits of the 1st to 5th prizes. The 5 tickets use different front 3, last 3 and last 2 numbers, so they don't all win or lose together.</p>
+  <div class="sets" id="anysets"></div>
+  <div class="con" id="anycon"></div>
+ </div>
+</section>
+
+<section class="band leafbg alt" id="predict">
  <svg class="wm3" aria-hidden="true"><use href="#logo"/></svg>
  <div class="wrap">
   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:end">
@@ -223,12 +233,17 @@ footer a{color:inherit}
     <thead><tr><th>Prize</th><th>Pays (baht)</th><th>Chance</th></tr></thead>
     <tbody>
      <tr><td>1st prize (6 digits)</td><td>6,000,000</td><td>1 in 1,000,000</td></tr>
-     <tr><td>Next to 1st prize</td><td>100,000</td><td>1 in 500,000</td></tr>
+     <tr><td>Next to 1st prize (2 numbers)</td><td>100,000</td><td>1 in 500,000</td></tr>
+     <tr><td>2nd prize (5 numbers)</td><td>200,000</td><td>1 in 200,000</td></tr>
+     <tr><td>3rd prize (10 numbers)</td><td>80,000</td><td>1 in 100,000</td></tr>
+     <tr><td>4th prize (50 numbers)</td><td>40,000</td><td>1 in 20,000</td></tr>
+     <tr><td>5th prize (100 numbers)</td><td>20,000</td><td>1 in 10,000</td></tr>
      <tr><td>Front 3 digits</td><td>4,000</td><td>1 in 500</td></tr>
      <tr><td>Last 3 digits</td><td>4,000</td><td>1 in 500</td></tr>
      <tr><td>Last 2 digits</td><td>2,000</td><td>1 in 100</td></tr>
+     <tr><td><b>Any prize at all</b></td><td>2,000 to 6,000,000</td><td><b>about 1 in 71</b></td></tr>
     </tbody></table></div>
-   <p class="sub" style="margin-top:10px">Draws use mechanical ball machines, so each digit in each position has a 1 in 10 chance every time. Past frequency describes what happened; it does not shift the next draw.</p>
+   <p class="sub" style="margin-top:10px">Draws use mechanical ball machines, so each digit in each position has a 1 in 10 chance every time. Past frequency describes what happened; it does not shift the next draw. A ticket that matches several prizes is paid for each.</p>
   </div>
  </div>
 </section>
@@ -247,18 +262,25 @@ footer a{color:inherit}
 </section>
 </main>
 
-<footer class="band leafbg"><svg class="wm3" aria-hidden="true" style="width:200px;height:200px;bottom:-50px"><use href="#logo"/></svg><div class="wrap">Results through the draw of <span id="thru"></span>, <span id="ndraw"></span> draws. Source: <a href="https://github.com/vicha-w/thai-lotto-archive">thai-lotto-archive</a> (compiled from Sanook and Kapook results pages); recent draws checked against Thairath. Draws suspended in spring 2020 are absent. Prize amounts as published by the GLO for 2026.</div></footer>
+<footer class="band leafbg"><svg class="wm3" aria-hidden="true" style="width:200px;height:200px;bottom:-50px"><use href="#logo"/></svg><div class="wrap">Results through the draw of <span id="thru"></span>, <span id="ndraw"></span> draws. Source: <a href="https://github.com/vicha-w/thai-lotto-archive">thai-lotto-archive</a> (compiled from Sanook and Kapook results pages); recent draws checked against Thairath. Draws suspended in spring 2020 are absent. 2nd to 5th prizes are missing for <span id="nolow"></span> because the source page was garbled. Prize amounts as published by the GLO for 2026.</div></footer>
 
 <script src="data.js"></script>
 <script>
 {
 const D=window.LOTTO_DATA;
 D.sort((a,b)=>a[0]<b[0]?1:-1);
+const SPC=new Map();
+const sp=s=>{if(!s)return[];let a=SPC.get(s);if(!a){a=s.match(/\d{6}/g)||[];SPC.set(s,a)}return a};
 const P={
- first:{name:"1st prize",th:"รางวัลที่ 1",len:6,get:r=>[r[1]]},
- front3:{name:"Front 3",th:"เลขหน้า 3 ตัว",len:3,get:r=>[r[2],r[3]]},
- last3:{name:"Last 3",th:"เลขท้าย 3 ตัว",len:3,get:r=>[r[4],r[5]]},
- last2:{name:"Last 2",th:"เลขท้าย 2 ตัว",len:2,get:r=>[r[6]]}
+ first:{name:"1st",lc:"1st prize",th:"รางวัลที่ 1",len:6,m:1,amt:6000000,get:r=>[r[1]]},
+ second:{name:"2nd",lc:"2nd prize",th:"รางวัลที่ 2",len:6,m:5,amt:200000,get:r=>sp(r[7])},
+ third:{name:"3rd",lc:"3rd prize",th:"รางวัลที่ 3",len:6,m:10,amt:80000,get:r=>sp(r[8])},
+ fourth:{name:"4th",lc:"4th prize",th:"รางวัลที่ 4",len:6,m:50,amt:40000,get:r=>sp(r[9])},
+ fifth:{name:"5th",lc:"5th prize",th:"รางวัลที่ 5",len:6,m:100,amt:20000,get:r=>sp(r[10])},
+ all6:{name:"All 6-digit",lc:"6-digit prize (1st to 5th)",th:"รางวัลที่ 1-5",len:6,m:166,amt:0,get:r=>[r[1],...sp(r[7]),...sp(r[8]),...sp(r[9]),...sp(r[10])]},
+ front3:{name:"Front 3",lc:"front 3 prize",th:"เลขหน้า 3 ตัว",len:3,m:2,amt:4000,get:r=>[r[2],r[3]]},
+ last3:{name:"Last 3",lc:"last 3 prize",th:"เลขท้าย 3 ตัว",len:3,m:2,amt:4000,get:r=>[r[4],r[5]]},
+ last2:{name:"Last 2",lc:"last 2 prize",th:"เลขท้าย 2 ตัว",len:2,m:1,amt:2000,get:r=>[r[6]]}
 };
 const YRS=[[1,"1 yr"],[3,"3 yrs"],[5,"5 yrs"],[10,"10 yrs"],[99,"All"]];
 let st={y:10,p:"first",s:"hot",sel:[0,0],lim:24};
@@ -299,15 +321,15 @@ function heat(){const{L,cnt,n,stats,gap}=cache;const sd=Math.sqrt(n*.1*.9)||1;co
  $("heatcon").innerHTML='<h3>Highest chance digit in each position</h3><div class="chips">'+tops.map((d,k)=>'<span class="chip c">'+ord(k)+' position: <b>'+d+'</b> · <em>'+pc(k,d)+'%</em></span>').join("")+'</div><p>Put together: <strong>'+tops.join("")+'</strong>. Strongest single digit: <strong>'+tops[bk]+'</strong> in the '+ord(bk)+' position at <em>'+pc(bk,tops[bk])+'%</em> ('+cnt[bk][tops[bk]]+' of '+n+'), against 10% for pure chance.</p><p class="sub">'+(minp>=.05/L?"Every position is within normal random scatter, so these leads come from luck and each digit's real chance next draw is still 10%.":"One position scatters more than usual; with this many tests that happens by chance now and then. Each digit's real chance next draw is still 10%.")+'</p>'}
 
 function finding(){const{R,stats,n,L,pz}=cache;const minp=Math.min(...stats.map(s=>s[1])),k=stats.findIndex(s=>s[1]===minp),bon=.05/L;
- $("finding").textContent=minp>=bon?"No position of the "+pz.name.toLowerCase()+" shows real bias: every digit stays inside normal random scatter around 10%":"The "+ord(k)+" position of the "+pz.name.toLowerCase()+" scatters more than usual (p "+pf(minp)+"), the kind of fluke expected now and then across many tests";
+ $("finding").textContent=minp>=bon?"No position of the "+pz.lc+" shows real bias: every digit stays inside normal random scatter around 10%":"The "+ord(k)+" position of the "+pz.lc+" scatters more than usual (p "+pf(minp)+"), the kind of fluke expected now and then across many tests";
  $("findsub").textContent=fmt(R.length)+" draws ("+fd(R[R.length-1][0])+" to "+fd(R[0][0])+"), "+fmt(n)+" "+pz.th+" numbers. p is a chi-square test against equal odds; values under "+bon.toFixed(3)+" would be worth a second look. Tap any cell to inspect it."}
 
 function insp(){const{cnt,gap,last,n,R,pz,L}=cache;let[k,d]=st.sel;if(k>=L){k=0;st.sel=[0,d]}const c=cnt[k][d],exp=n/10,sd=Math.sqrt(n*.09),z=(c-exp)/(sd||1);
  const hist=[];for(const r of R){for(const num of pz.get(r))if(num[k]==d){hist.push(r[0]);break}if(hist.length>=6)break}
- $("insp").innerHTML='<h3>Digit '+d+" in the "+ord(k)+" position · "+esc(pz.name)+'</h3><div style="display:flex;gap:18px;align-items:baseline;margin-top:8px;flex-wrap:wrap"><span class="big">'+(n?(c/n*100).toFixed(1):"0")+'%</span><span class="sub">vs 10% expected</span></div><div class="kv"><span>Times drawn</span><span>'+c+" of "+n+"</span><span>Expected</span><span>"+exp.toFixed(1)+" ± "+sd.toFixed(1)+"</span><span>Deviation</span><span>"+(z>=0?"+":"")+z.toFixed(2)+" σ</span><span>Draws since last seen</span><span>"+gap[k][d]+"</span><span>Last seen</span><span>"+(last[k][d]?fd(last[k][d]):"not in period")+'</span></div><p class="sub" style="margin-top:10px">Recent: '+(hist.map(fd).join(", ")||"none")+"</p>"}
+ $("insp").innerHTML='<h3>Digit '+d+" in the "+ord(k)+" position · "+esc(pz.lc)+'</h3><div style="display:flex;gap:18px;align-items:baseline;margin-top:8px;flex-wrap:wrap"><span class="big">'+(n?(c/n*100).toFixed(1):"0")+'%</span><span class="sub">vs 10% expected</span></div><div class="kv"><span>Times drawn</span><span>'+c+" of "+n+"</span><span>Expected</span><span>"+exp.toFixed(1)+" ± "+sd.toFixed(1)+"</span><span>Deviation</span><span>"+(z>=0?"+":"")+z.toFixed(2)+" σ</span><span>Draws since last seen</span><span>"+gap[k][d]+"</span><span>Last seen</span><span>"+(last[k][d]?fd(last[k][d]):"not in period")+'</span></div><p class="sub" style="margin-top:10px">Recent: '+(hist.map(fd).join(", ")||"none")+"</p>"}
 
 const STR={hot:["Hot digits","the most drawn digit in each position over the look-back period"],recent:["Recent form","the most drawn digits in the last 24 draws (one year)"],due:["Overdue","the digits missing longest in each position"],whole:["Hot numbers","the whole numbers drawn most often"],rand:["Random","random digits, the yardstick every method is measured against"]};
-const PER={first:1,front3:2,last3:2,last2:1};
+const PER=Object.fromEntries(Object.entries(P).map(([k,o])=>[k,o.m]));
 function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let x=Math.imul(s^s>>>15,1|s);x=x+Math.imul(x+(x^x>>>7),61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
 function strats(){return Object.keys(STR).filter(k=>k!=="whole"||P[st.p].len<=3)}
 function picksFor(s,TR,pz,K,seed){const L=pz.len;
@@ -316,29 +338,65 @@ function picksFor(s,TR,pz,K,seed){const L=pz.len;
  const src=s==="recent"?TR.slice(0,24):TR,sc=[...Array(L)].map(()=>Array(10).fill(0));
  if(s==="due"){for(let k=0;k<L;k++)for(let d=0;d<10;d++){let g=src.findIndex(r=>pz.get(r).some(x=>x[k]==d));sc[k][d]=g<0?src.length:g}}
  else src.forEach(r=>{for(const x of pz.get(r))for(let k=0;k<L;k++)sc[k][+x[k]]++});
- let B=[["",0]];for(let k=0;k<L;k++)B=B.flatMap(([p,v])=>sc[k].map((c,d)=>[p+d,v+c])).sort((a,b)=>b[1]-a[1]).slice(0,K);return B.map(x=>x[0])}
+ return beam(sc,K)}
+function beam(sc,K){let B=[["",0]];for(const row of sc)B=B.flatMap(([p,v])=>row.map((c,d)=>[p+d,v+c])).sort((a,b)=>b[1]-a[1]).slice(0,K);return B.map(x=>x[0])}
+function ptail(w,l){if(w<=0)return 1;let s=0,f=Math.exp(-l);for(let i=0;i<w;i++){s+=f;f*=l/(i+1)}return Math.max(0,1-s)}
 function nextDraw(last){let[y,m,d]=last.split("-").map(Number);let slot;if(d>=29){y++;m=1;slot=1}else slot=d<=2?1:16;
  if(slot===1)slot=16;else{slot=1;m++;if(m>12){m=1;y++}}let dd=slot;if(m===1&&slot===1){return "30 Dec "+(y-1)}if(m===1&&slot===16)dd=17;if(m===5&&slot===1)dd=2;return dd+" "+MON[m-1]+" "+y}
-function bt(){const pz=P[st.p],L=pz.len,m=PER[st.p],win=st.y>=99?1e9:st.y*24,T=Math.min(72,D.length-24),res={};
- for(const s of strats())res[s]={w:0,dg:0,n:0};
- for(let gi=0;gi<T;gi++){const TR=D.slice(gi+1,gi+1+win),act=pz.get(D[gi]);
-  for(const s of strats()){const pk=picksFor(s,TR,pz,5,gi*7919+L),o=res[s];o.n+=pk.length;for(const p of pk){if(act.includes(p))o.w++;for(let k=0;k<L;k++)if(act.some(x=>x[k]===p[k]))o.dg++}}}
- return{T,res,ew:5*T*m/10**L,ed:L*(1-.9**m)}}
+function bt(){const pz=P[st.p],L=pz.len,m=pz.m,N=D.length,win=st.y>=99?1e9:st.y*24,T=Math.min(72,N-24),res={},S=strats(),W=L*10;
+ const rc=D.map(r=>{const a=new Int32Array(W);for(const x of pz.get(r))for(let k=0;k<L;k++)a[k*10+ +x[k]]++;return a});
+ const pre=[new Int32Array(W)];for(let i=0;i<N;i++){const a=pre[i].slice();for(let j=0;j<W;j++)a[j]+=rc[i][j];pre.push(a)}
+ const sumW=(a,b)=>[...Array(L)].map((_,k)=>[...Array(10)].map((_,d)=>pre[b][k*10+d]-pre[a][k*10+d]));
+ for(const s of S)res[s]={w:0,dg:0,n:0};let tests=0;
+ for(let gi=0;gi<T;gi++){const a=gi+1,end=Math.min(a+win,N),act=pz.get(D[gi]);if(!act.length)continue;tests++;
+  for(const s of S){let pk;
+   if(s==="hot")pk=beam(sumW(a,end),5);
+   else if(s==="recent")pk=beam(sumW(a,Math.min(a+24,end)),5);
+   else if(s==="due"){const sc=[];for(let k=0;k<L;k++){sc.push([]);for(let d=0;d<10;d++){let i=a;while(i<end&&!rc[i][k*10+d])i++;sc[k].push(i-a)}}pk=beam(sc,5)}
+   else pk=picksFor(s,D.slice(a,end),pz,5,gi*7919+L);
+   const o=res[s];o.n+=pk.length;for(const p of pk){if(act.includes(p))o.w++;for(let k=0;k<L;k++)if(act.some(x=>x[k]===p[k]))o.dg++}}}
+ return{T:tests,res,ew:5*tests*m/10**L,ed:L*(1-.9**m)}}
 function predict(){const{pz,cnt,n,R,L}=cache,m=PER[st.p];if(!strats().includes(st.s))st.s="hot";
  seg($("strat"),strats().map(k=>[k,STR[k][0]]),st.s,v=>{st.s=v;save();predict()});
- const nd=nextDraw(D[0][0]),odds=10**L/m;
- $("ptitle").textContent="5 "+pz.name.toLowerCase()+" picks for the "+nd+" draw";
+ const nd=nextDraw(D[0][0]),odds=Math.round(10**L/m);
+ $("ptitle").textContent="5 "+pz.lc+" picks for the "+nd+" draw";
  $("psub").textContent=STR[st.s][0]+" method: "+STR[st.s][1]+", from "+fmt(R.length)+" draws.";
  const pk=picksFor(st.s,R,pz,5,Date.parse(nd)|0),wm=new Map();R.forEach(r=>{for(const x of pz.get(r))wm.set(x,(wm.get(x)||0)+1)});
  $("sets").innerHTML=pk.map((p,i)=>{const hr=n?[...p].reduce((a,c,k)=>a+cnt[k][+c]/n,0)/L*100:0,times=wm.get(p)||0;
   return '<div class="set'+(i===0?" best":"")+'"><small>Set '+(i+1)+(i===0?" · top pick":"")+'</small><div class="pick">'+esc(p)+'</div><div class="rate"><span>History rate</span><span class="pc">'+hr.toFixed(1)+'%</span></div><div class="bar"><i style="width:'+Math.min(hr*5,100)+'%"></i><b></b></div><div class="rate"><span>Real chance</span><span>1 in '+fmt(odds)+'</span></div><div class="rate"><span>Won before</span><span>'+times+(times===1?" time":" times")+"</span></div></div>"}).join("");
  const hrs=pk.map(p=>n?[...p].reduce((a,c,k)=>a+cnt[k][+c]/n,0)/L*100:0),bi=hrs.indexOf(Math.max(...hrs));
- $("pcon").innerHTML='<h3>Highest probability pick</h3><p style="margin-top:0">Set '+(bi+1)+': <strong style="font-size:22px;letter-spacing:.06em">'+esc(pk[bi])+'</strong> with a history rate of <em>'+hrs[bi].toFixed(1)+'%</em> (10% is pure chance). Real chance on '+nd+': 1 in '+fmt(odds)+', the same as every other '+L+'-digit number.</p>';
+ $("pcon").innerHTML='<h3>Highest probability pick</h3><p style="margin-top:0">Set '+(bi+1)+': <strong style="font-size:22px;letter-spacing:.06em">'+esc(pk[bi])+'</strong> with a history rate of <em>'+hrs[bi].toFixed(1)+'%</em> (10% is pure chance). Real chance on '+nd+': 1 in '+fmt(odds)+' for the '+esc(pz.lc)+', the same as every other '+L+'-digit number.</p>';
  const b=bt();$("btn").textContent=b.T;
  const rows=strats().map(s=>{const o=b.res[s];return[s,o.w,o.dg/o.n]});
- $("btb").innerHTML=rows.map(([s,w,dg])=>'<tr class="'+(s===st.s?"me":"")+'"><td>'+STR[s][0]+"</td><td>"+w+"</td><td>"+b.ew.toFixed(1)+"</td><td>"+(w/(b.T*5)*100).toFixed(1)+"%</td><td>"+dg.toFixed(2)+"</td><td>"+b.ed.toFixed(2)+"</td></tr>").join("");
+ $("btb").innerHTML=rows.map(([s,w,dg])=>'<tr class="'+(s===st.s?"me":"")+'"><td>'+STR[s][0]+"</td><td>"+w+"</td><td>"+(b.ew<1?b.ew.toFixed(2):b.ew.toFixed(1))+"</td><td>"+(w/(b.T*5)*100).toFixed(1)+"%</td><td>"+dg.toFixed(2)+"</td><td>"+b.ed.toFixed(2)+"</td></tr>").join("");
  const best=[...rows].sort((a,c)=>c[1]-a[1]||c[2]-a[2])[0],me=rows.find(r=>r[0]===st.s),rd=rows.find(r=>r[0]==="rand");
- $("pverdict").textContent=b.ew<.5?"Across "+b.T+" past draws no method came close to a "+pz.name.toLowerCase()+" win: with 5 sets a draw, luck alone expects "+b.ew.toFixed(4)+" wins. Digits matched per set stay near the "+b.ed.toFixed(2)+" that chance gives.":STR[st.s][0]+" won "+me[1]+" times against "+b.ew.toFixed(1)+" expected by luck; random picks won "+rd[1]+". Best this period: "+STR[best[0]][0]+" with "+best[1]+(best[1]>b.ew+2.5*Math.sqrt(b.ew)?", more than luck usually gives. With "+rows.length+" methods tested one sometimes does by chance, so watch whether it holds next year.":", inside normal luck, so no method has a proven edge.")}
+ const mx=Math.max(...rows.map(r=>r[1])),pb=Math.min(1,ptail(best[1],b.ew)*rows.length);
+ $("pverdict").textContent=mx===0?"Across "+b.T+" past draws no method came close to a "+pz.lc+" win: with 5 sets a draw, luck alone expects "+b.ew.toFixed(4)+" wins. Digits matched per set stay near the "+b.ed.toFixed(2)+" that chance gives.":STR[st.s][0]+" won "+me[1]+" times against "+(b.ew<1?b.ew.toFixed(2):b.ew.toFixed(1))+" expected by luck; random picks won "+rd[1]+". Best this period: "+STR[best[0]][0]+" with "+best[1]+(pb<.05?", more than luck usually gives. With "+rows.length+" methods tested one sometimes does by chance, so watch whether it holds next year.":", inside normal luck, so no method has a proven edge.")}
+const PANY=1-(1-168/1e6)*(1-.002)*(1-.002)*(1-.01),EVT=48;
+function anyModel(rows){const N=rows.length,cF=new Float64Array(1000),cL=new Float64Array(1000),c2=new Float64Array(100),gF=new Float64Array(1000).fill(1e9),gL=new Float64Array(1000).fill(1e9),pos=[...Array(6)].map(()=>new Float64Array(10));let n6=0;
+ rows.forEach((r,i)=>{for(const x of new Set([r[2],r[3]])){cF[+x]++;if(gF[+x]>i)gF[+x]=i}for(const x of new Set([r[4],r[5]])){cL[+x]++;if(gL[+x]>i)gL[+x]=i}c2[+r[6]]++;for(const x of P.all6.get(r)){n6++;for(let k=0;k<6;k++)pos[k][+x[k]]++}});
+ return{N,cF,cL,c2,gF,gL,pos,n6}}
+function bestAny(M,K){const{N,cF,cL,c2,gF,gL,pos,n6}=M;if(!N)return[];
+ const sh=pos.map(a=>[...a].map(c=>(c+1)/(n6+10))),p6=t=>166*[...t].reduce((a,c,k)=>a*sh[k][+c],1);
+ const F=[...Array(1000).keys()].map(i=>[i,cF[i]/N,gF[i]]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,60);
+ const Ls=[...Array(1000).keys()].map(i=>[i,1-(1-cL[i]/N)*(1-c2[i%100]/N),gL[i]]).sort((a,b)=>b[1]-a[1]||a[2]-b[2]).slice(0,60);
+ const C=[];for(const[f,pf]of F)for(const[l,pl]of Ls){const s=String(f).padStart(3,"0")+String(l).padStart(3,"0");C.push([s,1-(1-pf)*(1-pl)*(1-p6(s))])}
+ C.sort((a,b)=>b[1]-a[1]);const out=[],u=new Set();
+ for(const[s,v]of C){const k=["f"+s.slice(0,3),"l"+s.slice(3),"t"+s.slice(4)];if(k.some(x=>u.has(x)))continue;k.forEach(x=>u.add(x));out.push([s,v]);if(out.length===K)break}
+ return out}
+let ABT=null;
+function anyBT(){if(ABT)return ABT;const N=D.length,T=Math.min(72,N-24);let tk=0,won=0,money=0,rw=0,rmoney=0;
+ for(let gi=0;gi<T;gi++){const pk=bestAny(anyModel(D.slice(gi+1)),5),r=D[gi],rnd=rng(gi*31+7);
+  for(const[s]of pk){tk++;const h=wins(r,s);if(h.length){won++;money+=h.reduce((a,x)=>a+x[1],0)}}
+  for(let i=0;i<5;i++){const h=wins(r,String(Math.floor(rnd()*1e6)).padStart(6,"0"));if(h.length){rw++;rmoney+=h.reduce((a,x)=>a+x[1],0)}}}
+ return ABT={T,tk,won,money,rw,rmoney,exp:tk*PANY,expm:tk*EVT}}
+function anyTier(){const M=anyModel(D),pk=bestAny(M,5),nd=nextDraw(D[0][0]),real=Math.round(1/PANY);
+ $("antitle").textContent="Best 5 tickets for any prize, "+nd+" draw";
+ $("anysets").innerHTML=pk.map(([s,v],i)=>{const f=s.slice(0,3),l=s.slice(3),t2=s.slice(4);
+  return '<div class="set'+(i===0?" best":"")+'"><small>Ticket '+(i+1)+(i===0?" · top pick":"")+'</small><div class="pick">'+s+'</div><div class="rate"><span>History estimate</span><span class="pc">1 in '+fmt(Math.round(1/v))+'</span></div><div class="rate"><span>Real chance</span><span>1 in '+real+'</span></div><div class="rate"><span>Front 3 '+f+'</span><span>'+M.cF[+f]+'×</span></div><div class="rate"><span>Last 3 '+l+'</span><span>'+M.cL[+l]+'×</span></div><div class="rate"><span>Last 2 '+t2+'</span><span>'+M.c2[+t2]+'×</span></div></div>'}).join("");
+ $("anycon").innerHTML='<h3>Highest chance ticket for any prize</h3><p style="margin-top:0">Testing on past draws…</p>';
+ setTimeout(()=>{const b=anyBT(),pb=ptail(b.won,b.exp);
+ $("anycon").innerHTML='<h3>Highest chance ticket for any prize</h3><p style="margin-top:0">Ticket 1: <strong style="font-size:22px;letter-spacing:.06em">'+(pk[0]?pk[0][0]:"")+'</strong>. Past draws put its chance of winning something at <em>1 in '+(pk[0]?fmt(Math.round(1/pk[0][1])):"")+'</em>; the real chance for any ticket is 1 in '+real+'.</p><p><b>Tested on the last '+b.T+' draws</b>, picking 5 tickets this way from the draws before each one: <strong>'+b.won+'</strong> of '+b.tk+' tickets won a prize, against <em>'+b.exp.toFixed(1)+'</em> expected by pure luck. They won <strong>'+fmt(b.money)+'</strong> baht for a cost of '+fmt(b.tk*80)+' baht (luck averages about '+fmt(Math.round(b.expm))+'). Random tickets in the same draws: '+b.rw+' winners, '+fmt(b.rmoney)+' baht.</p><p class="sub">'+(pb<.05?"That is more than luck usually gives; keep watching whether it holds over the next year.":"That is within normal luck, so the history estimate has not proven an edge. Every 80-baht ticket pays back about 48 baht on average, whichever number it is.")+'</p>'},30)}
 function h100(){const R=cache.R,c=Array(100).fill(0),g=Array(100).fill(-1);R.forEach((r,i)=>{const v=+r[6];c[v]++;if(g[v]<0)g[v]=i});const n=R.length,e=n/100,sd=Math.sqrt(n*.0099)||1,ord=[...Array(100).keys()].sort((a,b)=>c[b]-c[a]||g[a]-g[b]),top5=ord.slice(0,5),f2=i=>String(i).padStart(2,"0");
  $("h100sub").textContent="Each number should come up about "+e.toFixed(1)+" times in "+fmt(n)+" draws. Never drawn in this period: "+c.filter(x=>!x).length+".";
  $("h100").innerHTML=c.map((v,i)=>'<div class="'+(top5.includes(i)?"best":"")+'" style="'+shade((v-e)/sd,2.5)+'" title="'+String(i).padStart(2,"0")+": "+v+'×">'+String(i).padStart(2,"0")+"<small>"+v+"×</small></div>").join("");
@@ -352,14 +410,18 @@ function lists(){const{R,pz}=cache;const m=new Map();R.forEach((r,i)=>{for(const
  else{cold=null;due=[...arr].filter(x=>x[1].c>1).sort((a,b)=>b[1].g-a[1].g).slice(0,10)}
  $("lists").innerHTML=box("Most drawn",hot,o=>o.c+"×")+(cold?box("Least drawn",cold,o=>o.c+"×"):'<div class="panel" style="margin:0"><h3>Least drawn</h3><p class="sub" style="margin-top:8px">With '+fmt(10**pz.len)+" possible numbers, most have never come up at all, so there is no meaningful cold list.</p></div>")+box(pz.len<=2?"Most overdue":"Repeat winners, longest gap",due,o=>o.g+" draws")}
 
+const TIERS=[["1st prize",6000000],["Next to 1st",100000],["2nd prize",200000],["3rd prize",80000],["4th prize",40000],["5th prize",20000],["Front 3",4000],["Last 3",4000],["Last 2",2000]];
+function wins(r,v){const h=[];const add=(i,c)=>{for(let x=0;x<c;x++)h.push(TIERS[i])};
+ if(v.length===6){if(r[1]===v)add(0,1);if(Math.abs(+r[1]-+v)===1)add(1,1);[7,8,9,10].forEach((c,i)=>{if(sp(r[c]).includes(v))add(i+2,1)});
+  add(6,[r[2],r[3]].filter(x=>x===v.slice(0,3)).length);add(7,[r[4],r[5]].filter(x=>x===v.slice(3)).length);if(r[6]===v.slice(4))add(8,1)}
+ else if(v.length===3){add(6,[r[2],r[3]].filter(x=>x===v).length);add(7,[r[4],r[5]].filter(x=>x===v).length)}
+ else if(r[6]===v)add(8,1);return h}
 function check(){const v=$("num").value.replace(/\D/g,""),R=cache.R,out=$("chkout");if(![2,3,6].includes(v.length)){out.innerHTML='<p class="sub">Enter 2, 3 or 6 digits.</p>';return}
- const hits=[];for(const r of R){const h=[];if(v.length===6){if(r[1]===v)h.push("1st prize");if(Math.abs(+r[1]-+v)===1)h.push("next to 1st");if(r[2]===v.slice(0,3)||r[3]===v.slice(0,3))h.push("front 3");if(r[4]===v.slice(3)||r[5]===v.slice(3))h.push("last 3");if(r[6]===v.slice(4))h.push("last 2")}
-  else if(v.length===3){if(r[2]===v||r[3]===v)h.push("front 3");if(r[4]===v||r[5]===v)h.push("last 3");if(r[1].endsWith(v))h.push("1st prize ends "+v)}
-  else{if(r[6]===v)h.push("last 2");if(r[1].endsWith(v))h.push("1st prize ends "+v)}
-  if(h.length)hits.push([r,h])}
- out.innerHTML='<p><span class="big" style="font-size:32px">'+hits.length+'</span> <span class="sub">draws with a match for '+esc(v)+" in "+fmt(R.length)+" draws</span></p>"+(hits.length?'<div class="scroll" style="max-height:260px;overflow-y:auto;margin-top:8px"><table><tbody>'+hits.map(([r,h])=>"<tr><td>"+fd(r[0])+'</td><td class="n">'+esc(r[1])+'</td><td class="hit">'+h.join(", ")+"</td></tr>").join("")+"</tbody></table></div>":"")}
+ const hits=[];let tot=0;for(const r of R){const h=wins(r,v);if(h.length){const s=h.reduce((a,x)=>a+x[1],0);tot+=s;hits.push([r,h,s])}}
+ const cost=R.length*80;
+ out.innerHTML='<p><span class="big" style="font-size:32px">'+hits.length+'</span> <span class="sub">winning draws for '+esc(v)+" in "+fmt(R.length)+' draws'+(v.length<6?" (front 3, last 3 and last 2 only; enter all 6 digits to check every prize)":"")+'</span></p><p style="margin-top:6px">One ticket every draw: cost <b>'+fmt(cost)+'</b> baht, won <b class="pc">'+fmt(tot)+'</b> baht.</p>'+(hits.length?'<div class="scroll" style="max-height:280px;overflow-y:auto;margin-top:8px"><table><tbody>'+hits.map(([r,h,s])=>"<tr><td>"+fd(r[0])+'</td><td class="hit">'+h.map(x=>x[0]).join(", ")+'</td><td class="n" style="text-align:right">'+fmt(s)+"</td></tr>").join("")+"</tbody></table></div>":"")}
 
-function hist(){const q=$("q").value.replace(/\D/g,"");const R=cache.R.filter(r=>!q||r.slice(1).some(x=>x.includes(q)));
+function hist(){const q=$("q").value.replace(/\D/g,"");const R=cache.R.filter(r=>!q||[...r.slice(1,7),...sp(r[7]),...sp(r[8]),...sp(r[9]),...sp(r[10])].some(x=>x.includes(q)));
  $("histsub").textContent=fmt(R.length)+" draws in the selected period"+(q?" containing "+q:"")+", newest first.";
  $("hist").innerHTML=R.slice(0,st.lim).map(r=>"<tr><td>"+fd(r[0])+'</td><td class="n">'+esc(r[1])+'</td><td class="n">'+esc(r[2])+" "+esc(r[3])+'</td><td class="n">'+esc(r[4])+" "+esc(r[5])+'</td><td class="n">'+esc(r[6])+"</td></tr>").join("")||'<tr><td colspan="5" class="sub">No draws match.</td></tr>';
  $("more").style.display=R.length>st.lim?"":"none"}
@@ -371,8 +433,8 @@ $("heat").onclick=e=>{const b=e.target.closest(".cell");if(!b)return;st.sel=[+b.
 $("chk").onsubmit=e=>{e.preventDefault();check()};
 $("q").oninput=()=>{st.lim=24;hist()};
 $("more").onclick=()=>{st.lim+=48;hist()};
-$("thru").textContent=fd(D[0][0]);$("ndraw").textContent=D.length;
-latest();render();
+$("thru").textContent=fd(D[0][0]);$("nolow").textContent=D.filter(r=>!r[7]).map(r=>fd(r[0])).join(" and ")||"no draws";$("ndraw").textContent=D.length;
+latest();render();anyTier();
 }
 </script>
 </body>

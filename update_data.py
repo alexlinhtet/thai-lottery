@@ -15,6 +15,36 @@ ARCHIVE = "https://github.com/vicha-w/thai-lotto-archive/archive/refs/heads/mast
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+LOWER = [("SECOND", 5), ("THIRD", 10), ("FOURTH", 50), ("FIFTH", 100)]
+
+
+def parse_draw(date, text):
+    """Row: date, 1st, front3 x2, last3 x2, last2, then 2nd..5th prizes as
+    joined 6-digit strings ('' for all four if that draw's page was garbled)."""
+    rec = {}
+    for line in text.splitlines()[1:]:
+        p = line.split()
+        if p:
+            rec[p[0]] = p[1:]
+    try:
+        row = [date, rec["FIRST"][0], *rec["THREE_FIRST"][:2],
+               *rec["THREE_LAST"][:2], rec["TWO"][0]]
+    except (KeyError, IndexError):
+        return None
+    if not (re.fullmatch(r"\d{6}", row[1]) and re.fullmatch(r"\d{2}", row[6])
+            and all(re.fullmatch(r"\d{3}", x) for x in row[2:6])):
+        return None
+    low, ok = [], True
+    for key, n in LOWER:
+        vals = rec.get(key, [])
+        good = [x for x in vals if re.fullmatch(r"\d{6}", x)]
+        uniq = list(dict.fromkeys(good))
+        if len(good) != len(vals) or not (n - 1 <= len(uniq) <= n):
+            ok = False
+        low.append("".join(uniq))
+    return row + (low if ok else ["", "", "", ""])
+
+
 def main():
     print("Downloading archive ...")
     raw = urllib.request.urlopen(ARCHIVE, timeout=60).read()
@@ -24,28 +54,8 @@ def main():
             m = re.search(r"lottonumbers/(\d{4}-\d{2}-\d{2})\.txt$", name)
             if not m or m.group(1) < "2015-09-01":
                 continue
-            rec = {}
-            for line in z.read(name).decode("utf-8").splitlines()[1:]:
-                p = line.split()
-                if not p:
-                    continue
-                key, vals = p[0], p[1:]
-                if key == "FIRST":
-                    rec["p1"] = vals[0]
-                elif key == "THREE_FIRST":
-                    rec["f3"] = vals
-                elif key == "THREE_LAST":
-                    rec["l3"] = vals
-                elif key == "TWO":
-                    rec["l2"] = vals[0]
-            try:
-                row = [m.group(1), rec["p1"], *rec["f3"][:2], *rec["l3"][:2], rec["l2"]]
-            except (KeyError, TypeError):
-                print("Skipped incomplete draw", m.group(1))
-                continue
-            ok = (re.fullmatch(r"\d{6}", row[1]) and re.fullmatch(r"\d{2}", row[6])
-                  and all(re.fullmatch(r"\d{3}", x) for x in row[2:6]))
-            if ok:
+            row = parse_draw(m.group(1), z.read(name).decode("utf-8"))
+            if row:
                 draws.append(row)
             else:
                 print("Skipped malformed draw", m.group(1))
